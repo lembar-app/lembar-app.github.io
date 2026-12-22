@@ -28,6 +28,12 @@ export function sessionRange({ unit, from, to }) {
   return from + 1 === to ? `hlm. ${to}` : `hlm. ${from + 1}–${to}`;
 }
 
+/** Clock time as written in Indonesian: "14.05" */
+export function timeText(ms) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 /** 135 → "2 jam 15 menit" */
 export function durationText(minutes) {
   const h = Math.floor(minutes / 60);

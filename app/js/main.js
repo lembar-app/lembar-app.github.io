@@ -5,6 +5,10 @@ import { installGlobalHandlers } from './errorlog.js';
 import { APP_VERSION } from '../version.js';
 import { quotesView, settingsView } from './views/pages.js';
 import { homeView } from './views/home.js';
+import { focusView, focusSetupView } from './views/focus.js';
+import { watchAlarm } from './timer.js';
+import { durationText } from './logic/format.js';
+import { toast } from './views/parts.js';
 import { monthView } from './views/month.js';
 import { addView } from './views/add.js';
 import { scanView } from './views/scan.js';
@@ -14,9 +18,9 @@ import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, month: monthView, monthOf: monthView, quotes: quotesView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, quotes: quotesView, settings: settingsView };
 const TABS = [
-  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings'] },
+  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
   { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month', 'monthOf'] },
@@ -29,7 +33,9 @@ const gear = h('a', { class: 'icon-btn', href: href('settings'), 'aria-label': '
 const main = h('main', { id: 'view', tabindex: '-1' });
 const tabs = TABS.map(t => h('a', { href: href(t.name), class: t.name === 'add' && 'tab-add', 'aria-label': t.label }, h('span', null, icon(t.icon)), t.name === 'add' ? null : t.label));
 
-document.body.replaceChildren(h('header', { class: 'bar' }, backBtn, titleEl, gear), main, h('nav', { class: 'tabs', 'aria-label': 'Menu utama' }, tabs));
+const nav = h('nav', { class: 'tabs', 'aria-label': 'Menu utama' }, tabs);
+
+document.body.replaceChildren(h('header', { class: 'bar' }, backBtn, titleEl, gear), main, nav);
 document.documentElement.dataset.version = APP_VERSION;
 
 // Leftovers of the test panels in Langkah 01-03.
@@ -44,6 +50,7 @@ startRouter(route => {
   titleEl.textContent = current.title;
   document.title = route.name === 'home' ? 'Lembar' : `${current.title} · Lembar`;
   backBtn.hidden = !current.back;
+  nav.hidden = Boolean(current.immersive);      // nothing to tap by accident while reading
   gear.hidden = route.name !== 'home';
   TABS.forEach((t, i) => (t.match.includes(route.name) ? tabs[i].setAttribute('aria-current', 'page') : tabs[i].removeAttribute('aria-current')));
   mount(main, current.body);
@@ -51,3 +58,5 @@ startRouter(route => {
   scrollTo(0, 0);
   current.shown?.();
 });
+
+watchAlarm(v => { if (!current?.immersive) toast(`Waktu baca ${durationText(v.targetMinutes)} habis`); });

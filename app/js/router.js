@@ -9,6 +9,8 @@ const ROUTES = {
   book: '#/buku/:bookId',
   editBook: '#/buku/:bookId/ubah',
   editReading: '#/putaran/:readingId/ubah',
+  focus: '#/fokus',
+  focusSetup: '#/fokus/:readingId',
   month: '#/bulan',
   monthOf: '#/bulan/:month',
   quotes: '#/kutipan',

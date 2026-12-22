@@ -283,11 +283,14 @@ export async function removeReading(readingId) {
 /**
  * Change a reading's sessions and its progress in one transaction (R4).
  * @param {(sessions: object[], reading: object) => { session: object, op: 'add'|'put'|'delete', unit?: string }} change
+ * @param {boolean} [endTimer] also clear the running timer; without one nothing is saved (Q11)
  */
-async function writeSession(findReadingId, change) {
+async function writeSession(findReadingId, change, endTimer = false) {
   const c = await load();
-  const saved = await tx(['readings', 'sessions'], 'readwrite', async s => {
-    const readingId = await findReadingId(s);
+  const saved = await tx(['readings', 'sessions', ...(endTimer ? ['meta'] : [])], 'readwrite', async s => {
+    const timer = endTimer ? await need(s.meta, 'activeTimer', ErrorCode.TIMER_NOT_FOUND) : null;
+    if (timer) await req(s.meta.delete('activeTimer'));
+    const readingId = await findReadingId(s, timer);
     const reading = await need(s.readings, readingId, ErrorCode.READING_NOT_FOUND);
     const { session, op, unit } = change(await sessionsOf(s.sessions, readingId), reading);
     await req(op === 'delete' ? s.sessions.delete(session.id) : s.sessions[op](session));
@@ -296,7 +299,7 @@ async function writeSession(findReadingId, change) {
     const next = applySessions(unit && sessions.at(-1).id === session.id ? { ...reading, unit } : reading, sessions);
     next.updatedAt = Date.now();
     await req(s.readings.put(next));
-    return { session, reading: next };
+    return { session, reading: next, timer };
   });
   c.readings.set(saved.reading.id, saved.reading);
   emit();
@@ -305,13 +308,15 @@ async function writeSession(findReadingId, change) {
 const readingIdOfSession = id => async s => (await need(s.sessions, id, ErrorCode.SESSION_NOT_FOUND)).readingId;
 
 /** Log a session. `reachedEnd` tells the UI to offer "Selesai" (R3). */
-export function addSession(readingId, input) {
-  return writeSession(() => readingId, (sessions, reading) => {
-    const fields = validateSession(input, reading, sessions);
-    const now = Math.max(Date.now(), 1 + Math.max(0, ...sessions.map(x => x.createdAt)));      // keeps same-day order
-    return { session: { id: newId(), readingId, ...fields, createdAt: now, updatedAt: now }, op: 'add', unit: fields.unit };
-  });
-}
+export const addSession = (readingId, input) => writeSession(() => readingId, adding(input));
+/** The same for the running timer, which is cleared with it. */
+export const addTimerSession = input => writeSession((s, timer) => timer.readingId, adding(input), true);
+
+const adding = input => (sessions, reading) => {
+  const fields = validateSession(input, reading, sessions);
+  const now = Math.max(Date.now(), 1 + Math.max(0, ...sessions.map(x => x.createdAt)));      // keeps same-day order
+  return { session: { id: newId(), readingId: reading.id, ...fields, createdAt: now, updatedAt: now }, op: 'add', unit: fields.unit };
+};
 
 export function updateSession(sessionId, patch) {
   return writeSession(readingIdOfSession(sessionId), (sessions, reading) => {

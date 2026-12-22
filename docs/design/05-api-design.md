@@ -259,3 +259,11 @@ Rincian: [Langkah 04](../implementation/step-04-add-shelf-detail.md).
 - Rute `#/bulan/:month` (`YYYY-MM`) ditambahkan.
 
 Rincian: [Langkah 05](../implementation/step-05-sessions-home-streak.md).
+
+## Revisi 2026-12-22: Langkah 06 implementasi
+
+- `timer` mendapat `keepReading()` ("Lanjut membaca" setelah waktu habis), `prepareFinish()` (menjeda timer dan mengusulkan menit serta tanggal), dan `restore()` untuk Urungkan. `cancel()` mengembalikan `{ undo }`.
+- `library` mendapat `addTimerSession(input)`: menyimpan sesi dan menghapus timer dalam satu transaksi.
+- "Lanjut membaca" mengubah `mode` timer menjadi `stopwatch`, jadi skema `activeTimer` tidak berubah.
+
+Rincian: [Langkah 06](../implementation/step-06-focus-timer.md).

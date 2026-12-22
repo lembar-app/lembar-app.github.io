@@ -201,3 +201,27 @@ input[type="range"]:not([type="checkbox"]) { min-height: 44px; padding: 0; borde
 .monthbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .monthbar .icon-btn { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .edge i, .edge u { transition: none; } .sheet { animation: none; } }
+
+/* ---------- Focus timer ---------- */
+.live { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: 12px; min-height: 56px; padding: 10px 20px; background: var(--ink); color: var(--bg); text-decoration: none; }
+.live + .band { padding-top: 16px; }
+.live > span { display: grid; overflow-wrap: anywhere; }
+.spans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.spans button { display: grid; justify-items: center; align-content: center; min-height: 88px; padding: 8px 2px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
+.spans b { font: 700 34px/1.1 var(--disp); }
+.spans strong { font-size: 17px; }
+.spans .open { grid-column: 1 / -1; min-height: 64px; }
+.custom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.custom .btn { margin-top: 30px; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.switch input { width: 22px; height: 22px; accent-color: var(--edge); }
+.run { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 18px; min-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); padding: 8px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--band); color: var(--on-band); text-align: center; }
+.run > h2 { font-size: 20px; }
+.run .mute { color: inherit; }
+.run .switch { justify-content: center; }
+.pile { display: flex; flex-direction: column-reverse; gap: 2px; width: 190px; height: clamp(120px, 36dvh, 300px); margin: 0 auto; }
+.pile i { flex: 1; min-height: 0; border-radius: 1px; background: var(--on-band); opacity: .22; }
+.pile i.on { background: var(--edge); opacity: 1; }
+.pile i:nth-child(3n) { margin-right: 4px; }
+.pile i:nth-child(4n) { margin-left: 3px; }
+.clock { font: 700 64px/1 var(--disp); font-variant-numeric: tabular-nums; }

@@ -5,9 +5,10 @@ import { start, hasNative } from '../scanner.js';
 import { logError } from '../errorlog.js';
 import { APP_VERSION } from '../../version.js';
 import { isbnForm } from './add.js';
+import { finder } from './find.js';
 
 const LOG_KEY = 'lembar.scanTest';
-const ENGINE = { native: 'bawaan Chrome', zxing: 'cadangan' };
+const ENGINE = { native: 'bawaan browser', zxing: 'cadangan' };
 const readLog = () => { try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeLog = v => { try { localStorage.setItem(LOG_KEY, JSON.stringify(v.slice(-100))); } catch { /* private mode */ } };
 const seconds = ms => `${(ms / 1000).toFixed(1).replace('.', ',')} detik`;
@@ -15,6 +16,7 @@ const seconds = ms => `${(ms / 1000).toFixed(1).replace('.', ',')} detik`;
 export function scanView() {
   let ctrl = null;
   let engine = 'auto';
+  const found = finder();
   let shown = '';            // what the last run used, for the log
   const video = h('video', { playsinline: true, muted: true, 'aria-label': 'Gambar dari kamera' });
   video.muted = true;        // the attribute alone does not mute a video made by script
@@ -48,6 +50,8 @@ export function scanView() {
     const mine = ctrl = new AbortController();
     frame.hidden = false;
     frame.classList.remove('is-live');
+    found.dispose();
+    mount(found.el);
     status.textContent = 'Membuka kamera…';
     mount(actions);
     try {
@@ -66,6 +70,7 @@ export function scanView() {
       status.textContent = `ISBN ${got.isbn13} terbaca dalam ${seconds(got.ms)}.`;
       mount(actions, again('Scan buku berikutnya'));
       save({ isbn: got.isbn13, ms: got.ms, engine: got.engine });
+      found.isbn(got.isbn13);
     } catch (err) {
       if (mine !== ctrl || err?.name === 'AbortError') return;    // left the page, hidden, or restarted
       frame.hidden = true;
@@ -96,9 +101,9 @@ export function scanView() {
     title: 'Scan ISBN',
     back: true,
     body: h('div', null, frame, h('div', { class: 'pad stack stack-l' },
-      h('div', { class: 'stack' }, status, actions),
-      isbnForm((isbn, msg) => { msg.textContent = `ISBN ${isbn} valid dan dicatat.`; save({ isbn, ms: null }); }),
+      h('div', { class: 'stack' }, status, found.el, actions),
+      isbnForm(isbn => { save({ isbn, ms: null }); found.isbn(isbn); }),
       log, other)),
-    dispose() { ctrl?.abort(); document.removeEventListener('visibilitychange', onHide); },
+    dispose() { ctrl?.abort(); found.dispose(); document.removeEventListener('visibilitychange', onHide); },
   };
 }

@@ -71,7 +71,7 @@ main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; }
 .btn-hero .icon { width: 34px; height: 34px; }
 .link { min-height: 44px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 label { font-weight: 700; }
-input[type="text"], textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); font-size: 16px; }
+input:not([type="checkbox"]), textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); font-size: 16px; }
 input[aria-invalid="true"] { border-color: var(--edge); }
 .field-msg:empty { display: none; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
@@ -96,3 +96,12 @@ input[aria-invalid="true"] { border-color: var(--edge); }
 .log li > :first-child { flex: 1; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Search results */
+.found { display: grid; grid-template-columns: 72px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.found h3 { margin: 0 0 2px; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.cover { position: relative; aspect-ratio: 2 / 3; align-self: start; overflow: hidden; border-radius: 4px; background: var(--paper); }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+details summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+details a { color: inherit; font-weight: 700; }
+details ol { display: grid; gap: 8px; margin: 0; padding-left: 22px; overflow-wrap: anywhere; }

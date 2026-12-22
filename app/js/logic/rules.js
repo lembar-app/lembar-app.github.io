@@ -13,6 +13,12 @@ export const NOTE_MAX = 500;
 export const PAGES_MAX = 50_000;
 export const MINUTES_MAX = 1440;
 
+/** S5: covers only come from these hosts, always over https. */
+const COVER_HOSTS = new Set(['covers.openlibrary.org', 'books.google.com']);
+export function isCoverUrl(url) {
+  try { const u = new URL(url); return u.protocol === 'https:' && COVER_HOSTS.has(u.host); } catch { return false; }
+}
+
 export const isActive = r => r.status === 'want' || r.status === 'reading';
 const isOver = status => status === 'finished' || status === 'dropped';
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -73,7 +79,7 @@ export function validateBook(input, { partial = false, today = todayLocal() } = 
     else out[k] = text || null;
   }
   if (wants('title') && !out.title && !bad.title) bad.title = 'judul wajib diisi';
-  if (out.coverUrl && !/^https:\/\//.test(out.coverUrl)) bad.coverUrl = 'harus alamat https';
+  if (out.coverUrl && !isCoverUrl(out.coverUrl)) bad.coverUrl = 'alamat cover tidak dikenal';
   if (wants('isbn13')) {
     out.isbn13 = src.isbn13 ? normalizeIsbn(src.isbn13) : null;
     if (src.isbn13 && !out.isbn13) bad.isbn13 = 'ISBN tidak valid';

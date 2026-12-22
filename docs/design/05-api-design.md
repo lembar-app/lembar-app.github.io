@@ -237,3 +237,11 @@ Tidak ada yang baru. Google Books sudah tercatat di [estimasi biaya](pricing-est
 - Kode error `SCANNER_FAILED`: pembaca barcode cadangan gagal dimuat.
 
 Rincian: [Langkah 01](../implementation/step-01-foundation-scan.md).
+
+## Revisi 2026-12-22: Langkah 03 implementasi
+
+- `BookDraft` mendapat `pagesEstimated`: benar bila jumlah halaman hanya perkiraan dari pencarian judul.
+- `ISBN_NOT_FOUND` hanya dilempar bila semua sumber menjawab "tidak ada". Bila ada sumber yang gagal, error sumber itu yang dilempar. Keduanya membawa `details.tried`.
+- `lookupIsbn` dan `searchTitle` menerima `sources` untuk memilih sumber.
+
+Rincian: [Langkah 03](../implementation/step-03-book-sources.md).

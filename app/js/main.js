@@ -1,0 +1,42 @@
+// App entry: builds the shell and shows the view for the current route.
+import { h, mount, icon } from './dom.js';
+import { startRouter, href } from './router.js';
+import { installGlobalHandlers } from './errorlog.js';
+import { APP_VERSION } from '../version.js';
+import { homeView, shelfView, monthView, quotesView, settingsView } from './views/pages.js';
+import { addView } from './views/add.js';
+import { scanView } from './views/scan.js';
+
+installGlobalHandlers();
+
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, month: monthView, quotes: quotesView, settings: settingsView };
+const TABS = [
+  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings'] },
+  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf'] },
+  { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan'] },
+  { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month'] },
+  { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes'] },
+];
+
+const backBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Kembali', onclick: () => (history.length > 1 ? history.back() : (location.hash = href('home'))) }, icon('back'));
+const titleEl = h('h1');
+const gear = h('a', { class: 'icon-btn', href: href('settings'), 'aria-label': 'Pengaturan' }, icon('settings'));
+const main = h('main', { id: 'view', tabindex: '-1' });
+const tabs = TABS.map(t => h('a', { href: href(t.name), class: t.name === 'add' && 'tab-add', 'aria-label': t.label }, h('span', null, icon(t.icon)), t.name === 'add' ? null : t.label));
+
+document.body.replaceChildren(h('header', { class: 'bar' }, backBtn, titleEl, gear), main, h('nav', { class: 'tabs', 'aria-label': 'Menu utama' }, tabs));
+document.documentElement.dataset.version = APP_VERSION;
+
+let current = null;
+startRouter(route => {
+  current?.dispose?.();        // views that hold something (camera, timers) let go of it here
+  current = VIEWS[route.name](route.params);
+  titleEl.textContent = current.title;
+  document.title = route.name === 'home' ? 'Lembar' : `${current.title} · Lembar`;
+  backBtn.hidden = !current.back;
+  gear.hidden = route.name !== 'home';
+  TABS.forEach((t, i) => (t.match.includes(route.name) ? tabs[i].setAttribute('aria-current', 'page') : tabs[i].removeAttribute('aria-current')));
+  mount(main, current.body);
+  main.focus({ preventScroll: true });
+  scrollTo(0, 0);
+});

@@ -1,0 +1,97 @@
+erDiagram
+  BOOKS ||--|{ READINGS : "dibaca dalam"
+  READINGS ||--o{ SESSIONS : "terdiri dari"
+  READINGS ||--o| LONG_REVIEWS : "punya"
+  BOOKS ||--o{ QUOTES : "dikutip"
+  BOOKS ||--o| COVERS : "punya"
+  LISTS }o--o{ BOOKS : "berisi (items)"
+  READINGS ||--o| META : "timer aktif (activeTimer)"
+
+  BOOKS {
+    string id PK "UUID"
+    string isbn13 UK "nullable, index byIsbn"
+    string title
+    string subtitle "nullable"
+    stringArray authors
+    string publisher "nullable"
+    number year "nullable"
+    number totalPages "nullable"
+    stringArray genres
+    string language "nullable"
+    string source "openlibrary|googlebooks|manual"
+    string sourceId "nullable"
+    string coverUrl "nullable"
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  READINGS {
+    string id PK "UUID"
+    string bookId FK "index byBook"
+    string status "want|reading|finished|dropped"
+    string startedOn "YYYY-MM-DD, nullable"
+    string finishedOn "YYYY-MM-DD, nullable"
+    number totalPages "nullable"
+    string unit "page|percent"
+    number position "turunan dari sesi terakhir"
+    string lastSessionOn "turunan, nullable"
+    number rating "10-100, nullable"
+    boolean liked
+    string review "maks 10.000"
+    boolean spoiler
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  SESSIONS {
+    string id PK "UUID"
+    string readingId FK "index byReading"
+    string date "YYYY-MM-DD, index byDate"
+    string unit "page|percent"
+    number from
+    number to
+    number minutes "nullable"
+    string note "maks 500"
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  QUOTES {
+    string id PK "UUID"
+    string bookId FK "index byBook"
+    string text "maks 2.000"
+    object location "unit, value; nullable"
+    string note "maks 1.000"
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  LONG_REVIEWS {
+    string readingId PK, FK
+    string mode "sections|slides"
+    string hook
+    objectArray sections "judul, isi, rating aspek"
+    objectArray slides
+    string pullQuote
+    string theme
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  COVERS {
+    string bookId PK, FK
+    Blob blob "JPEG, PNG, atau WebP"
+    string origin "openlibrary|user"
+    number width
+    number height
+    string color "nullable"
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  LISTS {
+    string id PK "UUID"
+    string title "maks 60"
+    string kind "ranked|plain"
+    stringArray items "bookId berurutan"
+    number createdAt "epoch ms"
+    number updatedAt "epoch ms"
+  }
+  META {
+    string key PK "lastBackupAt, persistRequested, yearGoals, activeTimer"
+    any value
+  }

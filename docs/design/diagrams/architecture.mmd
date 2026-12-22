@@ -1,0 +1,93 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+---
+flowchart TB
+  user(["User"])
+
+  subgraph device["Perangkat user: browser / PWA terpasang (tepercaya)"]
+    direction TB
+    subgraph ui["Tampilan"]
+      direction LR
+      tambah["Tambah buku<br/>(scan, ISBN, judul, manual)"]
+      baca["Beranda, Fokus, Rak, Detail<br/>(sesi, timer, streak, rating, ulasan)"]
+      kutipan["Kutipan"]
+      bagikan["Bulan, List, Kartu Story<br/>(Monthly Reads, slide)"]
+      atur["Pengaturan<br/>(backup, key, kesehatan, log)"]
+    end
+    subgraph svc["Modul layanan"]
+      direction LR
+      scanner["scanner + isbn<br/>(EAN-13, checksum)"]
+      booksource["booksource<br/>(sumber berurutan, batas 8 detik)"]
+      covers["covers<br/>(unduh, kecilkan, hapus metadata)"]
+      library["library + timer<br/>(buku, putaran, sesi, progres)"]
+      quotes["quotes"]
+      derived["streak, stats, monthly<br/>(hitungan, tidak disimpan)"]
+      cards["cards<br/>(canvas 1080×1920)"]
+      backup["backup<br/>(JSON berversi, pratinjau impor)"]
+      share["share<br/>(Web Share / unduh)"]
+    end
+    subgraph data["Penyimpanan lokal"]
+      direction LR
+      idb[("IndexedDB lembar v1<br/>(data, foto dan cover)")]
+      ls[("localStorage<br/>(preferensi, key Google, log, draf)")]
+      cache[("Cache file app")]
+    end
+    sw["Service worker<br/>(offline, versi baru)"]
+  end
+
+  subgraph ext["Luar perangkat: data tidak tepercaya"]
+    direction LR
+    camera[/"Kamera dan galeri<br/>(barcode, foto cover, kolase)"/]
+    ol["Open Library API<br/>(sumber utama)"]
+    gb["Google Books API<br/>(opsional, key user)"]
+    olc["Cover Open Library<br/>(dialihkan ke archive.org)"]
+    impfile[/"File backup JSON"/]
+  end
+
+  subgraph rilis["Jalur rilis (organisasi lembar-app)"]
+    direction LR
+    gha["GitHub Actions<br/>(tes, cek keamanan)"]
+    pages["GitHub Pages<br/>(lembar-app.github.io)"]
+  end
+
+  sheet["Share sheet Android<br/>(Instagram, TikTok, Drive)"]
+
+  user -->|scan, ketik| tambah
+  user -->|catat, nilai| baca
+
+  tambah -->|mulai scan| scanner
+  tambah -->|ISBN / judul| booksource
+  tambah -->|simpan buku| library
+  tambah -->|foto cover| covers
+  baca -->|sesi, timer, rating| library
+  baca -->|streak, statistik| derived
+  kutipan -->|simpan| quotes
+  bagikan -->|data bulan| derived
+  bagikan -->|gambar kartu| cards
+  bagikan -->|PNG| share
+  atur -->|ekspor / impor| backup
+  atur -->|preferensi, key| ls
+
+  camera -->|gambar| scanner
+  camera -->|foto| covers
+  booksource <-->|ISBN / data buku| ol
+  booksource <-->|cadangan| gb
+  covers <-->|gambar cover| olc
+  impfile -->|divalidasi| backup
+
+  library <-->|transaksi| idb
+  quotes <--> idb
+  covers <-->|Blob| idb
+  idb -->|sesi, putaran| derived
+  idb -->|cover, ulasan, kutipan| cards
+  backup <-->|semua data| idb
+  backup -->|file JSON| share
+  share -->|file| sheet
+
+  gha -->|publikasikan app/| pages
+  pages -->|file app| sw
+  sw <--> cache

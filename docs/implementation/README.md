@@ -1,0 +1,26 @@
+Status: BERJALAN
+
+# Rencana implementasi (Fase 2)
+
+Desain acuan: `docs/design/01`–`12` (semua disetujui 2026-12-22). Setiap langkah bisa diuji sendiri, diawali bagian yang paling belum terbukti: scan barcode di HP.
+
+Lingkungan uji user: **Windows, PowerShell**, dan **HP Android dengan Chrome**. Node.js hanya dipakai untuk tes dan server lokal.
+
+## Tabel tracking
+
+| Langkah | Judul | Cakupan | Status | Dikonfirmasi user | Log |
+|---|---|---|---|---|---|
+| 01 | [Fondasi dan scan barcode](step-01-foundation-scan.md) | Git, kerangka app, tema Jurnal, navigasi, validasi ISBN, kamera dan pembaca barcode (F1 sebagian) | Menunggu konfirmasi | – | – |
+| 02 | Lapisan data | IndexedDB skema v1, modul `library`, aturan R1–R21, progres, urungkan hapus | Belum | – | – |
+| 03 | Sumber buku | Open Library, Google Books opsional, cover; perbandingan dengan ≥20 ISBN milik user (F2, F3) | Belum | – | – |
+| 04 | Tambah, Rak, dan Detail | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Belum | – | – |
+| 05 | Sesi baca, Beranda, dan streak | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Belum | – | – |
+| 06 | Focus timer | Hitung mundur dan stopwatch, Wake Lock, lanjut setelah app tertutup (F26) | Belum | – | – |
+| 07 | Ulasan dan kutipan | Nilai, suka, ulasan, spoiler, kutipan (F14, F15, F17) | Belum | – | – |
+| 08 | Backup dan pengaturan | Ekspor/impor, pengingat 14 hari, key Google Books, log error (F24) | Belum | – | – |
+| 09 | Offline dan pemasangan | Service worker, pasang di HP, pemberitahuan versi baru | Belum | – | – |
+| 10 | Rilis 1.0 | GitHub Actions, uji performa dan pemulihan di HP, rilis | Belum | – | – |
+
+Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
+
+Setelah 1.0, langkah dilanjutkan untuk **1.1** (kartu Story ulasan, kutipan, dan Monthly Reads) lalu **1.2** (statistik, baca ulang, List, ulasan panjang), sesuai dokumen 09.

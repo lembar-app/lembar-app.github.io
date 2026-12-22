@@ -1,0 +1,6 @@
+* text=auto
+*.ps1 text eol=crlf
+*.png binary
+*.woff2 binary
+# The file hash is checked by tests/vendor.test.mjs, so git must not touch line endings.
+app/vendor/** -text

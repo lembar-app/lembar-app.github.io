@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "Lembar",
+  "short_name": "Lembar",
+  "description": "Catatan baca pribadi: sesi baca, streak, rating, ulasan, dan kutipan.",
+  "lang": "id",
+  "start_url": "./#/beranda",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f0fa",
+  "theme_color": "#e6d5f1",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

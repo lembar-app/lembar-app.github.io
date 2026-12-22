@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+__pycache__/
+
+# Personal data must never be committed (docs/design/08-security.md S11)
+lembar-*.json
+local-data/
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

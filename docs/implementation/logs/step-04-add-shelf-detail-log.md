@@ -9,7 +9,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `750a9fe` — tambah buku, Rak, dan Detail
+- `c83c350` — tambah buku, Rak, dan Detail
 
 ## Hasil di HP
 

@@ -8,7 +8,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `3a655d4` — sumber data buku dan cover
+- `57cfc33` — sumber data buku dan cover
 
 ## Hasil
 

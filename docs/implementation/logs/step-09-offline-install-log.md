@@ -9,7 +9,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `dc0cf52` — buka tanpa internet, pasang, versi baru
+- `d9140a7` — buka tanpa internet, pasang, versi baru
 
 ## Hasil uji user
 

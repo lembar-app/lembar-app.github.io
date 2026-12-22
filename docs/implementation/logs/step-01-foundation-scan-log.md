@@ -11,8 +11,8 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `70727e0` — fondasi app dan scan barcode ISBN
-- `28d8daf` — skrip sambungan HP lewat USB
+- `ec7c216` — fondasi app dan scan barcode ISBN
+- `a7fc3a2` — skrip sambungan HP lewat USB
 
 ## Perubahan keputusan dari desain
 

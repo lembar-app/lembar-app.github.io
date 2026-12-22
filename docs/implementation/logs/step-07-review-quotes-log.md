@@ -10,7 +10,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `6b64afb` — ulasan dan kutipan
+- `cbb4589` — ulasan dan kutipan
 
 ## Hasil di HP
 

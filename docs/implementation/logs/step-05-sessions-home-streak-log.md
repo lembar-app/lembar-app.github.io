@@ -8,7 +8,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `5386247` — catat sesi, Beranda, dan streak
+- `7a8fd51` — catat sesi, Beranda, dan streak
 
 ## Hasil di HP
 

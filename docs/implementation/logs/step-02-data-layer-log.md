@@ -9,7 +9,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 ## Commit
 
-- `0df061f` — lapisan data buku, putaran, dan sesi baca
+- `b09c33d` — lapisan data buku, putaran, dan sesi baca
 
 ## Hasil di HP (POCO M4 Pro, Brave)
 

@@ -1,8 +1,8 @@
 // Made by scripts/gen-sw-manifest.mjs. Do not edit.
 self.LEMBAR = {
- "build": "b6a0cfdc290b",
+ "build": "e556c78c31d6",
  "files": {
-  "css/app.css": "accb9492dd872d5f",
+  "css/app.css": "532cc30bb25bf7ae",
   "fonts/grandstander-latin-ext.woff2": "d8e9e648d54bf48e",
   "fonts/grandstander-latin.woff2": "fb24dd6403eb067e",
   "fonts/nunito-latin-ext.woff2": "2c8d792869818ecb",
@@ -13,7 +13,7 @@ self.LEMBAR = {
   "icons/icon-maskable-512.png": "843ddfe2c77184c7",
   "icons/icon.svg": "fda8b75564e49ff1",
   "./": "2adb167286af11fe",
-  "js/backup.js": "880ee3627042480a",
+  "js/backup.js": "7c23127230dd3bc0",
   "js/booksource.js": "f4166f1db3dd8434",
   "js/covers.js": "bddb619bada4f254",
   "js/dom.js": "91fa000895de6824",
@@ -44,7 +44,7 @@ self.LEMBAR = {
   "js/views/bookform.js": "fa09d6496c500706",
   "js/views/find.js": "1e16ba5514395f30",
   "js/views/focus.js": "574468b68802fae6",
-  "js/views/home.js": "18a189f5424e297a",
+  "js/views/home.js": "2fb47a9c0a21086c",
   "js/views/month.js": "931ccfd36acdf385",
   "js/views/parts.js": "7f7f30df472ea627",
   "js/views/quotes.js": "042a2b8f40136176",
@@ -55,6 +55,6 @@ self.LEMBAR = {
   "js/views/shelf.js": "9f2899312dba84ac",
   "js/views/sources.js": "e787078e43b9fe9b",
   "manifest.webmanifest": "5de1316b916cdb17",
-  "version.js": "4c856880cee42093"
+  "version.js": "3e7ea5e3041225b1"
  }
 };

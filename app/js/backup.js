@@ -141,9 +141,10 @@ export async function alert() {
   if (est?.quota && est.usage / est.quota > 0.8) return { kind: 'full' };
   if (snoozed()) return null;
   const { firstAt, changedAt } = await lib.changeTimes();
-  if (!needsReminder({ lastBackupAt: null, firstAt, changedAt })) return null;      // the usual answer, without reading more
-  const { lastBackupAt, quoteAt } = await tx(['meta', 'quotes'], 'readonly', async s => ({
-    lastBackupAt: await getMeta(s, 'lastBackupAt'), quoteAt: Math.max(0, ...(await req(s.quotes.getAll())).map(q => q.updatedAt)),
-  }));
-  return needsReminder({ lastBackupAt, firstAt, changedAt: Math.max(changedAt, quoteAt) }) ? { kind: 'backup', lastBackupAt } : null;
+  const lastBackupAt = await tx(['meta'], 'readonly', s => getMeta(s, 'lastBackupAt'));
+  const due = at => needsReminder({ lastBackupAt, firstAt, changedAt: at });
+  if (!due(Infinity)) return null;      // too early, whatever changed
+  // Quotes are read only when nothing else changed: there can be thousands, and Beranda asks this at every redraw.
+  const isDue = due(changedAt) || due(await tx(['quotes'], 'readonly', async s => Math.max(0, ...(await req(s.quotes.getAll())).map(q => q.updatedAt))));
+  return isDue ? { kind: 'backup', lastBackupAt } : null;
 }

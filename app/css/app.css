@@ -171,6 +171,7 @@ button:disabled { opacity: .55; }
 .hero h2 { font-size: 30px; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 a.link { display: inline-flex; align-items: center; justify-content: center; color: inherit; }
+.streak { min-height: 190px; align-content: start; }      /* its place is kept until it is read */
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 13px; }
 .week div { display: grid; justify-items: center; gap: 4px; }
 .dot { display: grid; place-items: center; width: 36px; height: 36px; border: 2px dashed var(--line); border-radius: 50%; color: var(--mute); font-size: 14px; font-weight: 700; }

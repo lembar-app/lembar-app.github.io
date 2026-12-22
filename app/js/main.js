@@ -1,7 +1,8 @@
 // App entry: builds the shell and shows the view for the current route.
 import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
-import { installGlobalHandlers } from './errorlog.js';
+import { installGlobalHandlers, logError } from './errorlog.js';
+import * as pwa from './pwa.js';
 import { APP_VERSION } from '../version.js';
 import { settingsView } from './views/settings.js';
 import { quotesView, quoteFormView } from './views/quotes.js';
@@ -65,3 +66,4 @@ startRouter(route => {
 });
 
 watchAlarm(v => { if (!current?.immersive) toast(`Waktu baca ${durationText(v.targetMinutes)} habis`); });
+pwa.start().catch(err => logError(err, { where: 'pwa' }));

@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
     "check:security": "node scripts/check-security.mjs",
+    "gen:sw": "node scripts/gen-sw-manifest.mjs",
     "dev": "node scripts/dev-server.mjs"
   }
 }

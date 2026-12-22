@@ -9,6 +9,7 @@ import { dateText, timeText } from '../logic/format.js';
 import { openSession } from './session.js';
 import { coverSet, edge } from './parts.js';
 import { alert } from '../backup.js';
+import * as pwa from '../pwa.js';
 import { alertPart } from './backup.js';
 
 const DAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -61,7 +62,7 @@ export function homeView() {
     const [first, ...rest] = reading;
     const today = todayLocal();
     mount(body,
-      running, alertPart(warning),
+      running, alertPart(warning?.kind !== 'full' && pwa.state().update ? { kind: 'update' } : warning),
       first ? [
         h('a', { class: 'band hero', href: href('book', { bookId: first.book.id }) }, covers.of(first.book), h('div', { class: 'stack' },
           h('p', null, first.book.authors.join(', ')), h('h2', null, first.book.title), h('p', null, leftText(first)))),
@@ -79,7 +80,7 @@ export function homeView() {
   // The app can stay open past midnight: "today" is worked out again when it comes back on screen.
   const onShow = () => { if (document.visibilityState === 'visible') again(); };
   again();
-  const off = lib.onChange(again);
+  const offs = [lib.onChange(again), pwa.onChange(again)];
   document.addEventListener('visibilitychange', onShow);
-  return { title: 'Lembar', body, dispose() { gone = true; off(); document.removeEventListener('visibilitychange', onShow); covers.dispose(); } };
+  return { title: 'Lembar', body, dispose() { gone = true; offs.forEach(off => off()); document.removeEventListener('visibilitychange', onShow); covers.dispose(); } };
 }

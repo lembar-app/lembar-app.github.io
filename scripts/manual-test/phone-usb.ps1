@@ -2,6 +2,8 @@
 # Jalankan setelah server lokal hidup (mis. step-02.ps1).
 # Penerusan port hilang sendiri saat kabel dicabut.
 
+param([string]$Buka = '')             # tambahan alamat, mis. '?sw=1' untuk menguji tanpa internet
+
 $Port = 5174                      # port server lokal
 $Adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 $Browser = 'com.brave.browser'    # browser di HP
@@ -37,5 +39,5 @@ Write-Host "Izin HP       LULUS" -ForegroundColor Green
 if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'penerusan port ditolak.' }
 Write-Host "Penerusan     LULUS" -ForegroundColor Green
 
-& $Adb shell am start -a android.intent.action.VIEW -d "http://localhost:$Port/" -p $Browser | Out-Null
+& $Adb shell am start -a android.intent.action.VIEW -d "http://localhost:$Port/$Buka" -p $Browser | Out-Null
 Write-Host "`nLembar dibuka di Brave HP. Bila tidak muncul, buka http://localhost:$Port sendiri." -ForegroundColor Yellow

@@ -97,3 +97,10 @@ Tidak ada. Backup memakai penyimpanan milik user. [Estimasi biaya](pricing-estim
 - Lembar memakai alamatnya sendiri, `lembar-app.github.io`, sehingga menghapus data situs Lembar tidak menghapus data Cinescope, dan sebaliknya.
 
 Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).
+
+## Revisi 2026-12-22: Langkah 09 implementasi
+
+- Service worker mencocokkan sidik isi setiap file sebelum memasang versi baru. Rilis yang belum tersebar lengkap di server ditolak seluruhnya, dan versi lama tetap berjalan.
+- Urutan pemberitahuan di Beranda: penyimpanan hampir penuh, versi baru, lalu pengingat backup.
+
+Rincian: [Langkah 09](../implementation/step-09-offline-install.md).

@@ -4,6 +4,7 @@ import { href, go } from '../router.js';
 import { logError } from '../errorlog.js';
 import * as backup from '../backup.js';
 import { canShare, share, save } from '../share.js';
+import { applyUpdate } from '../pwa.js';
 import { todayLocal } from '../logic/rules.js';
 import { dateText, timeText } from '../logic/format.js';
 import { sheet, toast } from './parts.js';
@@ -139,9 +140,10 @@ function openImport(source) {
 
 // ---- Beranda ----
 
-/** @param {Awaited<ReturnType<typeof backup.alert>>} alert */
+/** @param {Awaited<ReturnType<typeof backup.alert>>|{ kind: 'update' }} alert */
 export function alertPart(alert) {
   if (!alert) return null;
+  if (alert.kind === 'update') return h('div', { class: 'notice' }, h('p', null, 'Versi baru Lembar sudah siap. Catatanmu tidak berubah.'), h('button', { class: 'link', type: 'button', onclick: applyUpdate }, 'Muat ulang'));
   const text = alert.kind === 'full' ? 'Penyimpanan browser hampir penuh. Buat backup, lalu kosongkan ruang di HP.'
     : alert.lastBackupAt ? 'Backup terakhir sudah lebih dari 14 hari lalu, dan catatanmu sudah bertambah.' : 'Catatanmu belum pernah dibackup. Bila data browser terhapus, semuanya hilang.';
   const el = h('div', { class: 'notice' }, h('p', null, text), h('a', { class: 'link', href: href('settings') }, 'Buka backup'),

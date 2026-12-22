@@ -14,7 +14,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB skema v1, modul `library`, aturan R1–R14, progres, urungkan hapus | Selesai | 2026-12-22 | [Log](logs/step-02-data-layer-log.md) |
 | 03 | [Sumber buku](step-03-book-sources.md) | Open Library, Google Books opsional, cover; perbandingan dengan ≥20 ISBN milik user (F2, F3) | Selesai | 2026-12-22 | [Log](logs/step-03-book-sources-log.md) |
 | 04 | [Tambah, Rak, dan Detail](step-04-add-shelf-detail.md) | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Selesai | 2026-12-22 | [Log](logs/step-04-add-shelf-detail-log.md) |
-| 05 | [Sesi baca, Beranda, dan streak](step-05-sessions-home-streak.md) | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Menunggu konfirmasi | – | – |
+| 05 | [Sesi baca, Beranda, dan streak](step-05-sessions-home-streak.md) | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Selesai | 2026-12-22 | [Log](logs/step-05-sessions-home-streak-log.md) |
 | 06 | Focus timer | Hitung mundur dan stopwatch, Wake Lock, lanjut setelah app tertutup (F26) | Belum | – | – |
 | 07 | Ulasan dan kutipan | Nilai, suka, ulasan, spoiler, kutipan (F14, F15, F17) | Belum | – | – |
 | 08 | Backup dan pengaturan | Ekspor/impor, pengingat 14 hari, key Google Books, log error (F24) | Belum | – | – |

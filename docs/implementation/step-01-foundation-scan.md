@@ -40,3 +40,7 @@ Bila kedua pembaca kurang baik, `zxing-wasm` diuji sebagai pengganti (dokumen 03
 
 - Rute `#/bulan` ditambahkan untuk tab Bulan (dokumen 12). Di 1.0 isinya kalender streak, yang di dokumen 05 semula berada di `#/statistik`.
 - Kode error baru `SCANNER_FAILED` bila pustaka pembaca cadangan gagal dimuat.
+
+## Menyambungkan HP
+
+Penerusan port `chrome://inspect` hanya hidup selama Chrome laptop terbuka, sehingga situs tidak terjangkau saat Chrome tertutup. Penggantinya `scripts/manual-test/phone-usb.ps1`, yang memakai `adb reverse` dari Android SDK di laptop.

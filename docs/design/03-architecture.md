@@ -153,3 +153,9 @@ Dokumen ini semula menyebut pemisahan butuh akun hosting baru dan alur rilis ber
 User memakai Brave di laptop dan HP, bukan Chrome. Arsitekturnya tetap, karena Brave memakai mesin yang sama. Yang perlu diuji di Brave secara khusus adalah fitur yang disentuh perlindungan privasinya: pembacaan canvas (pembaca barcode cadangan, kartu Story), ketahanan data, dan pemasangan app.
 
 Rincian: [log Langkah 01](../implementation/logs/step-01-foundation-scan-log.md).
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+View Timer dan modul `timer` tidak ada lagi, begitu juga pemakaian Screen Wake Lock, bunyi, dan getar.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

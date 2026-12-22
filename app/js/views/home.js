@@ -2,10 +2,9 @@
 import { h, mount, icon } from '../dom.js';
 import { href } from '../router.js';
 import * as lib from '../library.js';
-import * as timer from '../timer.js';
 import { todayLocal } from '../logic/rules.js';
 import { summary, addDays } from '../logic/streak.js';
-import { dateText, timeText } from '../logic/format.js';
+import { dateText } from '../logic/format.js';
 import { openSession } from './session.js';
 import { coverSet, edge } from './parts.js';
 import { alert } from '../backup.js';
@@ -20,15 +19,6 @@ export function whereText({ current: r }) {
   return r.totalPages ? `Halaman ${r.position} dari ${r.totalPages}` : `Halaman ${r.position}`;
 }
 const leftText = ({ current: r, progress }) => (progress >= 1 ? 'Sudah di akhir buku' : r.unit === 'percent' ? `${100 - r.position}% lagi` : r.totalPages ? `${r.totalPages - r.position} halaman lagi` : whereText({ current: r }));
-
-/** The way back to a running timer. */
-async function timerPart() {
-  const v = await timer.get();
-  if (!v) return null;
-  const { book } = await lib.getReading(v.readingId);
-  const state = v.over ? `Waktu habis pukul ${timeText(v.endsAt)}` : v.running ? `Fokus sejak ${timeText(v.startedAt)}` : 'Fokus dijeda';
-  return h('a', { class: 'live', href: href('focus') }, h('span', null, h('b', null, state), h('span', null, book.title)), icon('next'));
-}
 
 function streakPart(days, today) {
   const { current, longest, readToday } = summary(days, today);
@@ -52,7 +42,7 @@ export function homeView() {
 
   async function draw() {
     const mine = ++run;
-    const [reading, { counts }, running, warning] = await Promise.all([lib.listReading(), lib.shelfFacets(), timerPart(), alert().catch(() => null)]);
+    const [reading, { counts }, warning] = await Promise.all([lib.listReading(), lib.shelfFacets(), alert().catch(() => null)]);
     if (gone || mine !== run) return;
     covers.clear();
     if (!counts.all) {
@@ -63,13 +53,12 @@ export function homeView() {
     }
     const [first, ...rest] = reading;
     mount(body,
-      running, alertPart(warning?.kind !== 'full' && pwa.state().update ? { kind: 'update' } : warning),
+      alertPart(warning?.kind !== 'full' && pwa.state().update ? { kind: 'update' } : warning),
       first ? [
         h('a', { class: 'band hero', href: href('book', { bookId: first.book.id }) }, covers.of(first.book), h('div', { class: 'stack' },
           h('p', null, first.book.authors.join(', ')), h('h2', null, first.book.title), h('p', null, leftText(first)))),
         edge(first.progress, { id: first.current.id, pages: first.current.totalPages ?? 200, ribbon: first.current.unit === 'percent' ? `${first.current.position}%` : first.current.position }),
-        h('div', { class: ['pad', !running && 'pair'] }, h('button', { class: ['btn', running && 'btn-wide'], type: 'button', onclick: () => openSession(first.current.id) }, 'Catat sesi'),
-          !running && h('a', { class: 'btn btn-line', href: href('focusSetup', { readingId: first.current.id }) }, 'Mulai fokus')),
+        h('div', { class: 'pad' }, h('button', { class: 'btn btn-wide', type: 'button', onclick: () => openSession(first.current.id) }, 'Catat sesi')),
       ] : h('div', { class: 'pad stack' }, h('h2', null, 'Tidak ada buku yang sedang dibaca'), h('a', { class: 'btn', href: href('shelf') }, 'Pilih dari rak')),
       streak,
       rest.length > 0 && h('section', { class: 'pad' }, h('h2', null, 'Juga dibaca'), rest.map(v => h('a', { class: 'also', href: href('book', { bookId: v.book.id }) }, covers.of(v.book),

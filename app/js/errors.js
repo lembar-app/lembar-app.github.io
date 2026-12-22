@@ -9,8 +9,6 @@ const MESSAGES = {
   QUOTE_NOT_FOUND: 'Kutipan ini tidak ada atau sudah dihapus.',
   DUPLICATE_ISBN: 'Buku dengan ISBN ini sudah ada di rakmu.',
   READING_ACTIVE: 'Buku ini masih punya putaran baca yang belum selesai.',
-  TIMER_ACTIVE: 'Timer lain masih berjalan.',
-  TIMER_NOT_FOUND: 'Tidak ada timer yang berjalan.',
   ISBN_NOT_FOUND: 'Buku ini tidak ada di sumber yang dicari.',
   NETWORK_OFFLINE: 'Tidak ada internet. Isi data buku sendiri, atau coba lagi nanti.',
   NETWORK_TIMEOUT: 'Sumber data buku terlalu lama menjawab. Coba lagi.',

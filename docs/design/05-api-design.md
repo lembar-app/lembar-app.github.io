@@ -301,3 +301,9 @@ Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).
 - `weeks[].read` berisi tanggal yang punya sesi baca.
 
 Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Rute `#/fokus` dan `#/fokus/<readingId>`, modul `timer`, fungsi `library.addTimerSession`, serta kode error `TIMER_ACTIVE` dan `TIMER_NOT_FOUND` dihapus. Alamat lama membuka Beranda.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

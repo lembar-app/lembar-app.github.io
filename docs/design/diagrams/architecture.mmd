@@ -13,7 +13,7 @@ flowchart TB
     subgraph ui["Tampilan"]
       direction LR
       tambah["Tambah buku<br/>(scan, ISBN, judul, manual)"]
-      baca["Beranda, Fokus, Rak, Detail<br/>(sesi, timer, streak, rating, ulasan)"]
+      baca["Beranda, Rak, Detail<br/>(sesi, streak, rating, ulasan)"]
       kutipan["Kutipan"]
       bagikan["Bulan, List, Kartu Story<br/>(Monthly Reads, slide)"]
       atur["Pengaturan<br/>(backup, key, kesehatan, log)"]
@@ -23,7 +23,7 @@ flowchart TB
       scanner["scanner + isbn<br/>(EAN-13, checksum)"]
       booksource["booksource<br/>(sumber berurutan, batas 8 detik)"]
       covers["covers<br/>(unduh, kecilkan, hapus metadata)"]
-      library["library + timer<br/>(buku, putaran, sesi, progres)"]
+      library["library<br/>(buku, putaran, sesi, progres)"]
       quotes["quotes"]
       derived["streak, stats, monthly<br/>(hitungan, tidak disimpan)"]
       cards["cards<br/>(canvas 1080×1920)"]
@@ -63,7 +63,7 @@ flowchart TB
   tambah -->|ISBN / judul| booksource
   tambah -->|simpan buku| library
   tambah -->|foto cover| covers
-  baca -->|sesi, timer, rating| library
+  baca -->|sesi, rating| library
   baca -->|streak, statistik| derived
   kutipan -->|simpan| quotes
   bagikan -->|data bulan| derived

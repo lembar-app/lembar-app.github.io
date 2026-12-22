@@ -9,10 +9,7 @@ import { quotesView, quoteFormView } from './views/quotes.js';
 import { reviewView } from './views/review.js';
 import { readingCardView, quoteCardView, monthCardView } from './views/card.js';
 import { homeView } from './views/home.js';
-import { focusView, focusSetupView } from './views/focus.js';
-import { watchAlarm } from './timer.js';
-import { durationText } from './logic/format.js';
-import { toast } from './views/parts.js';
+import { tx, req } from './store.js';
 import { monthView } from './views/month.js';
 import { addView } from './views/add.js';
 import { scanView } from './views/scan.js';
@@ -22,10 +19,10 @@ import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, monthCard: monthCardView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, month: monthView, monthOf: monthView, monthCard: monthCardView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
 const TABS = [
   { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote', 'readingCard'] },
-  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
+  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Jejak Baca', icon: 'calendar', match: ['month', 'monthOf', 'monthCard'] },
   { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes', 'newQuote', 'editQuote', 'quoteCard'] },
@@ -48,7 +45,7 @@ try { localStorage.removeItem('lembar.scanTest'); indexedDB.deleteDatabase('lemb
 let current = null;
 let from = null;
 startRouter(route => {
-  current?.dispose?.();        // views that hold something (camera, timers) let go of it here
+  current?.dispose?.();        // views that hold something (camera, pictures) let go of it here
   // `from` is the page just left, also on Back. `opener` is the page this one was opened from; it is kept in the
   // history entry, so it is still known after Android reloads the page.
   if (!history.state) history.replaceState({ opener: from }, '');
@@ -57,7 +54,6 @@ startRouter(route => {
   titleEl.textContent = current.title;
   document.title = route.name === 'home' ? 'Lembar' : `${current.title} · Lembar`;
   backBtn.hidden = !current.back;
-  nav.hidden = Boolean(current.immersive);      // nothing to tap by accident while reading
   gear.hidden = route.name !== 'home';
   TABS.forEach((t, i) => (t.match.includes(route.name) ? tabs[i].setAttribute('aria-current', 'page') : tabs[i].removeAttribute('aria-current')));
   mount(main, current.body);
@@ -66,5 +62,7 @@ startRouter(route => {
   current.shown?.();
 });
 
-watchAlarm(v => { if (!current?.immersive) toast(`Waktu baca ${durationText(v.targetMinutes)} habis`); });
+// The focus timer of 1.0 was taken out in 1.1: forget one that was still running, and its settings.
+tx(['meta'], 'readwrite', s => req(s.meta.delete('activeTimer'))).catch(() => {});
+try { for (const k of ['timerSound', 'keepAwake']) localStorage.removeItem(`lembar.${k}`); } catch { /* nothing to clean */ }
 pwa.start().catch(err => logError(err, { where: 'pwa' }));

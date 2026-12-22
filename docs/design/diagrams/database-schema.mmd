@@ -5,7 +5,6 @@ erDiagram
   BOOKS ||--o{ QUOTES : "dikutip"
   BOOKS ||--o| COVERS : "punya"
   LISTS }o--o{ BOOKS : "berisi (items)"
-  READINGS ||--o| META : "timer aktif (activeTimer)"
 
   BOOKS {
     string id PK "UUID"
@@ -92,6 +91,6 @@ erDiagram
     number updatedAt "epoch ms"
   }
   META {
-    string key PK "lastBackupAt, persistRequested, yearGoals, activeTimer"
+    string key PK "lastBackupAt, persistRequested, yearGoals"
     any value
   }

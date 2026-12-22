@@ -89,7 +89,6 @@ const CHECKS = [
     await put('covers', { bookId: book.id, blob: new Blob(['gambar']), origin: 'user' });
     await put('longReviews', { readingId: current.id });
     await put('lists', { id: 'l', items: ['a', book.id, 'z'] });
-    await put('meta', { key: 'activeTimer', readingId: current.id });
     const tally = async () => { const n = []; for (const s of STORES) n.push(await count(s)); return n; };
     const before = await tally();
     const del = await lib.removeBook(book.id);
@@ -107,11 +106,10 @@ const CHECKS = [
     await lib.updateReading(b.current.id, { rating: 85, liked: true, review: 'Ulasan\npanjang', spoiler: true });
     await quotes.add({ bookId: b.book.id, text: 'Kutipan', location: { unit: 'percent', value: 40 }, note: 'n' });
     await covers.setPhoto(b.book.id, await picture(300, 450, '#a02040'));
-    await put('meta', { key: 'activeTimer', readingId: a.current.id });
     const before = await dump();
     const streak = JSON.stringify(summary(await lib.readingDays(), day(0)));
     const file = await backup.exportAll();
-    if (/activeTimer|googleKey/.test(await file.text())) throw new Error('timer atau key ikut di file');
+    if (/googleKey/.test(await file.text())) throw new Error('key ikut di file');
     await clear(); lib.invalidate();
     const seen = await backup.inspect(file);
     same([seen.stored, seen.file.skipped.length, seen.replace.added], [0, 0, { books: 2, readings: 2, sessions: 3, quotes: 1, covers: 1 }], 'pratinjau');

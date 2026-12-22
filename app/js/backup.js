@@ -103,8 +103,6 @@ export async function importAll(file, { mode, onProgress = () => {} }) {
       s.covers.put({ bookId, ...pic, origin: 'user', createdAt: now, updatedAt: now });
       saved++;
     }
-    const timer = await req(s.meta.get('activeTimer'));
-    if (timer && !(await req(s.readings.get(timer.readingId)))) s.meta.delete('activeTimer');
     // What is stored now is what the file holds, so the file counts as its backup.
     const at = Date.parse(file.exportedAt ?? '');
     if (!stored.books.length && at <= now) s.meta.put({ key: 'lastBackupAt', value: at });

@@ -165,3 +165,9 @@ Rangkuman baca per bulan yang bisa dibagikan sebagai kartu Story, terinspirasi h
 ## Revisi 2026-12-22: pengingat backup (disetujui user)
 
 N7 berubah dari 30 hari menjadi **14 hari**, karena data Lembar bertambah hampir setiap hari. Rincian: [Langkah 7](07-reliability-availability.md).
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Setelah memakai versi 1.0, user meminta fitur **F26 (focus timer)** dihapus mulai versi 1.1. Streak (F27) tetap ada. Menit membaca tetap bisa diketik di lembar Catat sesi, dan menit yang sudah tercatat tidak berubah.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

@@ -11,8 +11,6 @@ const ROUTES = {
   editReading: '#/putaran/:readingId/ubah',
   review: '#/putaran/:readingId/nilai',
   bookQuote: '#/buku/:bookId/kutipan/baru',
-  focus: '#/fokus',
-  focusSetup: '#/fokus/:readingId',
   month: '#/bulan',
   monthOf: '#/bulan/:month',
   monthCard: '#/bulan/:month/story',

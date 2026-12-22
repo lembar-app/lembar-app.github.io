@@ -9,6 +9,9 @@ Versi mengikuti `docs/design/10-deployment-maintenance.md`: fitur menaikkan angk
 - Jejak Baca menampilkan buku sebagai pita dari tanggal mulai sampai selesai, daftar selesai dan berhenti, serta ringkasan bulan.
 - Kartu Story Monthly Reads dengan sampai empat foto dari galeri.
 
+### Dihapus
+- Focus timer. Durasi sesi tetap bisa diketik, dan durasi yang sudah tercatat tetap ada.
+
 ### Diperbaiki
 - Warna sampul dihitung dari seluruh gambar, bukan dari bagian tengahnya.
 

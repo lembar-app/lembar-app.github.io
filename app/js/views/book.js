@@ -56,7 +56,7 @@ export function bookView({ bookId }) {
         h('div', { class: 'stack' },
           h('p', { class: 'facts' }, h('span', { class: 'tag' }, STATUS_NAME[r.status]), h('span', { class: 'mute' }, readingDates(r))),
           where && h('p', null, where),
-          (r.status === 'want' || r.status === 'reading') && h('div', { class: 'pair' }, h('button', { class: 'btn', type: 'button', onclick: () => openSession(r.id) }, 'Catat sesi'), h('a', { class: 'btn btn-line', href: href('focusSetup', { readingId: r.id }) }, 'Mulai fokus')),
+          (r.status === 'want' || r.status === 'reading') && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => openSession(r.id) }, 'Catat sesi'),
           r.status === 'want' && h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => change(r.id, { status: 'reading' }, 'Selamat membaca') }, 'Mulai membaca'),
           r.status === 'reading' && h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => change(r.id, { status: 'finished' }, 'Ditandai selesai') }, 'Tandai selesai'),
           h('a', { class: 'link', href: editReading }, 'Ubah status dan tanggal')),

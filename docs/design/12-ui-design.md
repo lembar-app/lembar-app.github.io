@@ -82,3 +82,9 @@ Di laptop: semua layar pada mode terang dan gelap tidak ada yang melebar keluar 
 - Menu dan halaman Bulan berganti nama menjadi **Jejak Baca**, dipilih user. Alamatnya tetap `#/bulan`.
 - Lingkaran tombol Tambah diperbesar dari 46 px menjadi 52 px, dan ikon menu lain dari 24 px menjadi 26 px.
 - Panah pada dropdown digambar sendiri, 18 px dari tepi kanan.
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Layar Fokus dan tombol "Mulai fokus" dihapus. Tombol **Catat sesi** kini selebar layar di Beranda dan Detail buku.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

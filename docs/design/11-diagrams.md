@@ -54,3 +54,9 @@ Semua kolom ditampilkan. IndexedDB tidak punya foreign key; tanda `FK` berarti r
 | Semua | Hapus berantai (R13, R14) dan migrasi berjalan dalam satu transaksi |
 
 Tidak ada trigger; semua aturan dijalankan modul `library` dan `quotes`.
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Kedua diagram diperbarui: timer dan `meta.activeTimer` tidak digambar lagi. Baris `meta.activeTimer` pada daftar di atas tidak berlaku.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

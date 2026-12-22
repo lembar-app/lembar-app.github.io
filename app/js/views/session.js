@@ -1,7 +1,6 @@
 // Sheet for logging or changing one reading session (F8, F9), and the offer to finish a book (R3).
 import { h } from '../dom.js';
 import * as lib from '../library.js';
-import * as timer from '../timer.js';
 import { go } from '../router.js';
 import { convert, defaultFrom, todayLocal, PAGES_MAX } from '../logic/rules.js';
 import { dateText, sessionRange, durationText, numberOrNull } from '../logic/format.js';
@@ -42,10 +41,8 @@ function offerFinish(book, reading) {
 
 /**
  * @param {string|null} [sessionId] the session to change; without it a new one is logged
- * @param {{ minutes: number|null, date: string, notice: string|null, saving: (on: boolean) => void, saved: () => Promise<void> }} [timed]
- *   the running timer's proposal; saving also ends the timer
  */
-export async function openSession(readingId, sessionId = null, timed = null) {
+export async function openSession(readingId, sessionId = null) {
   let data;
   try {
     const [{ reading, book }, list] = await Promise.all([lib.getReading(readingId), lib.listSessions(readingId)]);
@@ -63,8 +60,8 @@ export async function openSession(readingId, sessionId = null, timed = null) {
     const to = h('input', { name: 'to', id: 'f-to', type: 'text', inputmode: 'numeric', maxlength: '5', autocomplete: 'off', 'aria-describedby': 'm-to' });
     const slide = h('input', { type: 'range', 'aria-label': 'Geser posisi terakhir' });
     const live = h('p', { class: 'mute', 'aria-live': 'polite' });
-    const date = field('date', 'Tanggal', { type: 'date', max: today, value: current?.date ?? timed?.date ?? today, required: true });
-    const minutes = field('minutes', 'Menit', { type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: 'opsional', value: current?.minutes ?? timed?.minutes });
+    const date = field('date', 'Tanggal', { type: 'date', max: today, value: current?.date ?? today, required: true });
+    const minutes = field('minutes', 'Menit', { type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: 'opsional', value: current?.minutes });
     const from = field('from', 'Mulai dari', { type: 'text', inputmode: 'numeric', maxlength: '5' });
     const note = field('note', 'Catatan', { type: 'text', maxlength: '500', value: current?.note });
     const [dateInput, fromInput] = [date, from].map(f => f.querySelector('input'));
@@ -121,23 +118,19 @@ export async function openSession(readingId, sessionId = null, timed = null) {
       const input = { to: numberOrNull(to.value) ?? NaN, unit, date: dateInput.value, minutes: numberOrNull(minutes.querySelector('input').value), note: note.querySelector('input').value };
       // Without a typed start the library works it out, and reports when it cannot.
       if (ownFrom || fromInput.value.trim()) input.from = numberOrNull(fromInput.value) ?? NaN;
-      timed?.saving(true);
       try {
-        const done = current ? await lib.updateSession(current.id, input) : timed ? await timer.finish(input) : await lib.addSession(readingId, input);
+        const done = current ? await lib.updateSession(current.id, input) : await lib.addSession(readingId, input);
         const undo = current
           ? () => lib.updateSession(current.id, current)
           : async () => {
             await lib.removeSession(done.session.id);
             // The first session also started the book; undoing it puts that back too.
             if (reading.status === 'want') await lib.updateReading(readingId, { status: 'want' });
-            if (timed) await timer.restore(done.timer);      // the measured time is not lost
           };
         close();
-        await timed?.saved();
         toast(current ? 'Perubahan tersimpan' : 'Sesi tersimpan', undo);
         if (done.reachedEnd) offerFinish(book, done.reading);
       } catch (err) {
-        timed?.saving(false);
         if (err.code !== 'VALIDATION_FAILED') logError(err, { where: 'session' });
         showErrors(form, err, general);
         save.disabled = false;
@@ -149,7 +142,6 @@ export async function openSession(readingId, sessionId = null, timed = null) {
 
     const form = h('form', { class: 'stack form', novalidate: true, onsubmit: submit },
       h('div', null, heading, line),
-      timed?.notice && h('p', { class: 'field-msg' }, timed.notice),
       h('div', { class: 'field' },
         h('div', { class: 'count' }, h('button', { type: 'button', 'aria-label': 'Kurangi satu', onclick: () => step(-1) }, '−'), to, h('button', { type: 'button', 'aria-label': 'Tambah satu', onclick: () => step(1) }, '+')),
         slide, live, h('p', { class: 'field-msg', id: 'm-to', role: 'alert' })),

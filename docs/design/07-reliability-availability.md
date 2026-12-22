@@ -104,3 +104,9 @@ Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).
 - Urutan pemberitahuan di Beranda: penyimpanan hampir penuh, versi baru, lalu pengingat backup.
 
 Rincian: [Langkah 09](../implementation/step-09-offline-install.md).
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Sasaran O5 dan kasus K11–K14 tentang timer tidak berlaku lagi.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

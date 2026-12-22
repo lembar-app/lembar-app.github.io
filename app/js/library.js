@@ -119,7 +119,7 @@ export async function updateBook(bookId, patch) {
 /** Delete a book and everything attached to it (R13). `undo()` puts all of it back. */
 export async function removeBook(bookId) {
   const c = await load();
-  const all = ['books', 'readings', 'sessions', 'quotes', 'longReviews', 'lists', 'covers', 'meta'];
+  const all = ['books', 'readings', 'sessions', 'quotes', 'longReviews', 'lists', 'covers'];
   const gone = await tx(all, 'readwrite', async s => {
     const book = await need(s.books, bookId, ErrorCode.BOOK_NOT_FOUND);
     const readings = await readingsOf(s.readings, bookId);
@@ -175,17 +175,13 @@ async function takeReading(s, reading) {
   for (const x of sessions) await req(s.sessions.delete(x.id));
   const longReview = await req(s.longReviews.get(reading.id));
   if (longReview) await req(s.longReviews.delete(reading.id));
-  const running = await req(s.meta.get('activeTimer'));
-  const timer = running?.readingId === reading.id ? running : null;
-  if (timer) await req(s.meta.delete('activeTimer'));
   await req(s.readings.delete(reading.id));
-  return { reading, sessions, longReview, timer };
+  return { reading, sessions, longReview };
 }
-async function putBack(s, { reading, sessions, longReview, timer }) {
+async function putBack(s, { reading, sessions, longReview }) {
   await req(s.readings.add(reading));
   for (const x of sessions) await req(s.sessions.add(x));
   if (longReview) await req(s.longReviews.add(longReview));
-  if (timer && !(await req(s.meta.get('activeTimer')))) await req(s.meta.put(timer));
 }
 
 export async function getBook(bookId) {
@@ -285,7 +281,7 @@ export async function updateReading(readingId, patch) {
 /** Delete one reading (R14). A book's only reading cannot go on its own. */
 export async function removeReading(readingId) {
   const c = await load();
-  const stores = ['readings', 'sessions', 'longReviews', 'meta'];
+  const stores = ['readings', 'sessions', 'longReviews'];
   const gone = await tx(stores, 'readwrite', async s => {
     const reading = await need(s.readings, readingId, ErrorCode.READING_NOT_FOUND);
     if ((await readingsOf(s.readings, reading.bookId)).length === 1) throw invalid({ reading: 'ini satu-satunya putaran; hapus bukunya' });
@@ -312,14 +308,11 @@ export async function removeReading(readingId) {
 /**
  * Change a reading's sessions and its progress in one transaction (R4).
  * @param {(sessions: object[], reading: object) => { session: object, op: 'add'|'put'|'delete', unit?: string }} change
- * @param {boolean} [endTimer] also clear the running timer; without one nothing is saved (Q11)
  */
-async function writeSession(findReadingId, change, endTimer = false) {
+async function writeSession(findReadingId, change) {
   const c = await load();
-  const saved = await tx(['readings', 'sessions', ...(endTimer ? ['meta'] : [])], 'readwrite', async s => {
-    const timer = endTimer ? await need(s.meta, 'activeTimer', ErrorCode.TIMER_NOT_FOUND) : null;
-    if (timer) await req(s.meta.delete('activeTimer'));
-    const readingId = await findReadingId(s, timer);
+  const saved = await tx(['readings', 'sessions'], 'readwrite', async s => {
+    const readingId = await findReadingId(s);
     const reading = await need(s.readings, readingId, ErrorCode.READING_NOT_FOUND);
     const old = await sessionsOf(s.sessions, readingId);
     const { session, op, unit } = change(old, reading);
@@ -330,7 +323,7 @@ async function writeSession(findReadingId, change, endTimer = false) {
     const next = applySessions(unit && sessions.at(-1).id === session.id ? { ...reading, unit } : reading, sessions);
     next.updatedAt = Date.now();
     await req(s.readings.put(next));
-    return { session, reading: next, timer, day };
+    return { session, reading: next, day };
   });
   c.readings.set(saved.reading.id, saved.reading);
   moveDay(...saved.day);
@@ -341,8 +334,6 @@ const readingIdOfSession = id => async s => (await need(s.sessions, id, ErrorCod
 
 /** Log a session. `reachedEnd` tells the UI to offer "Selesai" (R3). */
 export const addSession = (readingId, input) => writeSession(() => readingId, adding(input));
-/** The same for the running timer, which is cleared with it. */
-export const addTimerSession = input => writeSession((s, timer) => timer.readingId, adding(input), true);
 
 const adding = input => (sessions, reading) => {
   const fields = validateSession(input, reading, sessions);

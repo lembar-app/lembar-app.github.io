@@ -106,3 +106,9 @@ Tidak ada. [Estimasi biaya](pricing-estimate.md) tidak berubah.
 1. **T1:** tetap PWA. Lapisan Android dipertimbangkan lagi bila alarm yang terlewat ternyata mengganggu.
 2. **T4:** berubah menjadi **alamat terpisah** lewat organisasi GitHub gratis. Ini menghilangkan keberatan utama (menghapus data satu app menghapus keduanya) tanpa akun atau alur rilis tambahan. Pembahasan T4 di atas menggambarkan pilihan lama.
 3. **T9:** opsi A, rilis bertahap 1.0, 1.1, dan 1.2.
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Kelemahan PWA pada alarm saat layar terkunci tidak lagi relevan, jadi alasan untuk membuat lapisan Android (T1) berkurang.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

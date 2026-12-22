@@ -209,3 +209,9 @@ Rincian: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).
 `covers` mendapat field `colorRule`, penanda cara `color` dihitung. Sampul tanpa penanda terbaru dihitung ulang sekali saat warnanya dipakai. Skema tetap v1, karena field ini tidak memakai index dan boleh kosong.
 
 Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).
+
+## Revisi 2026-12-22: focus timer dihapus (diminta user)
+
+Record `meta.activeTimer`, aturan R15–R17 dan R21, serta query Q11 tidak berlaku lagi. Record yang tersisa dari versi 1.0 dihapus saat app dibuka. Field `sessions.minutes` tetap ada dan diisi dengan diketik. Skema tetap v1.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

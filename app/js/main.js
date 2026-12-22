@@ -7,7 +7,7 @@ import { APP_VERSION } from '../version.js';
 import { settingsView } from './views/settings.js';
 import { quotesView, quoteFormView } from './views/quotes.js';
 import { reviewView } from './views/review.js';
-import { readingCardView, quoteCardView } from './views/card.js';
+import { readingCardView, quoteCardView, monthCardView } from './views/card.js';
 import { homeView } from './views/home.js';
 import { focusView, focusSetupView } from './views/focus.js';
 import { watchAlarm } from './timer.js';
@@ -22,12 +22,12 @@ import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, monthCard: monthCardView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
 const TABS = [
   { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote', 'readingCard'] },
   { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
-  { name: 'month', label: 'Jejak Baca', icon: 'calendar', match: ['month', 'monthOf'] },
+  { name: 'month', label: 'Jejak Baca', icon: 'calendar', match: ['month', 'monthOf', 'monthCard'] },
   { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes', 'newQuote', 'editQuote', 'quoteCard'] },
 ];
 

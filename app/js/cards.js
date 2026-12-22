@@ -6,10 +6,10 @@ import { formatRating, progressOf } from './logic/rules.js';
 import { locationText } from './logic/quotes.js';
 import { plainColors } from './views/parts.js';
 
-const PAD = 65;
-const INNER = CARD_W - PAD * 2;
-const DISP = '"Grandstander", system-ui, sans-serif';
-const TEXT = '"Nunito", system-ui, sans-serif';
+export const PAD = 65;
+export const INNER = CARD_W - PAD * 2;
+export const DISP = '"Grandstander", system-ui, sans-serif';
+export const TEXT = '"Nunito", system-ui, sans-serif';
 const SMALL = 39;
 const EDGE = 65;                // height of the book edge
 
@@ -23,17 +23,17 @@ export const cardColor = pref('lembar.cardColor', 'jurnal', v => Object.hasOwn(C
 
 let canvas = null;              // one canvas for every card
 
+/** Load the letters that a card is going to need. */
+export const fonts = words => Promise.all([`700 80px ${DISP}`, `400 40px ${TEXT}`, `700 40px ${TEXT}`].map(f => document.fonts.load(f, words).catch(() => {})));
+
 /** Everything that has to be waited for comes first; the drawing after it is not interrupted by another card. */
 async function prepare(book, words) {
-  const [stored] = await Promise.all([
-    covers.get(book.id).catch(() => null),
-    ...[`700 80px ${DISP}`, `400 40px ${TEXT}`, `700 40px ${TEXT}`].map(f => document.fonts.load(f, words).catch(() => {})),
-  ]);
+  const [stored] = await Promise.all([covers.get(book.id).catch(() => null), fonts(words)]);
   const picture = stored && await createImageBitmap(stored.blob).catch(() => null);
   return { picture, color: picture ? await covers.colorOf(stored) : plainColors(book)[0] };
 }
 
-function start(colors) {
+export function start(colors) {
   if (!canvas) { canvas = document.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H; }
   const ctx = canvas.getContext('2d');
   ctx.reset?.();
@@ -44,10 +44,10 @@ function start(colors) {
   ctx.fillStyle = colors.ink;
   return ctx;
 }
-const measure = (ctx, font) => { ctx.font = font; return text => ctx.measureText(text).width; };
+export const measure = (ctx, font) => { ctx.font = font; return text => ctx.measureText(text).width; };
 
 /** Draw lines from `top` and return the y below them. */
-function put(ctx, lines, x, top, font, size, lead) {
+export function put(ctx, lines, x, top, font, size, lead) {
   ctx.font = font;
   lines.forEach((line, i) => ctx.fillText(line, x, top + size * 0.8 + i * lead));
   return top + lines.length * lead;
@@ -99,7 +99,7 @@ function drawEdge(ctx, y, value, colors) {
 }
 
 /** A line with its first text at the left and its last at the right. */
-function spread(ctx, y, parts) {
+export function spread(ctx, y, parts) {
   const texts = parts.filter(([t]) => t);
   const fontOf = bold => `${bold ? 700 : 400} ${SMALL}px ${TEXT}`;
   const gap = 36;

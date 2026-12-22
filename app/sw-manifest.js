@@ -1,8 +1,8 @@
 // Made by scripts/gen-sw-manifest.mjs. Do not edit.
 self.LEMBAR = {
- "build": "a4a818336f90",
+ "build": "af8299f7b52c",
  "files": {
-  "css/app.css": "0d254e8e1e42627b",
+  "css/app.css": "b2e7929080b5d5f7",
   "fonts/grandstander-latin-ext.woff2": "d8e9e648d54bf48e",
   "fonts/grandstander-latin.woff2": "fb24dd6403eb067e",
   "fonts/nunito-latin-ext.woff2": "2c8d792869818ecb",
@@ -15,7 +15,7 @@ self.LEMBAR = {
   "./": "2adb167286af11fe",
   "js/backup.js": "7c23127230dd3bc0",
   "js/booksource.js": "f4166f1db3dd8434",
-  "js/cards.js": "f78bd3b9dc0ac801",
+  "js/cards.js": "62535ccd1ec6dc8d",
   "js/covers.js": "106c0b1305d22b34",
   "js/dom.js": "91fa000895de6824",
   "js/drafts.js": "83b3b70f3c0acd6a",
@@ -26,16 +26,17 @@ self.LEMBAR = {
   "js/logic/card.js": "fd7fe927b4c08a12",
   "js/logic/format.js": "bf75a5e8936ac730",
   "js/logic/isbn.js": "83a505cc0a121b2f",
-  "js/logic/monthly.js": "f2405c984d9e5fdf",
+  "js/logic/monthly.js": "4ee579bcbbf5f366",
   "js/logic/quotes.js": "7ab13b9a05d86672",
   "js/logic/rules.js": "ebf076783cf73b94",
   "js/logic/sources.js": "e9973c539c210fee",
   "js/logic/streak.js": "7bc058eafc8c9b4e",
   "js/logic/timer.js": "72347a0a40a1545b",
-  "js/main.js": "bef544d2340726eb",
+  "js/main.js": "291563b365242a00",
+  "js/monthcard.js": "e49a9aeacbc06973",
   "js/pwa.js": "3202e3ba2ac74ad5",
   "js/quotes.js": "d24114a85c5d47da",
-  "js/router.js": "f8ca98a387ef8145",
+  "js/router.js": "f4e2d6f8285b03a9",
   "js/scanner.js": "13d5286bf2c854f2",
   "js/share.js": "5a21c2eb5872644f",
   "js/store.js": "36def3e1c5e6a2d2",
@@ -45,11 +46,11 @@ self.LEMBAR = {
   "js/views/backup.js": "b963d481cd2751b1",
   "js/views/book.js": "2cfa59d31f783ed7",
   "js/views/bookform.js": "fa09d6496c500706",
-  "js/views/card.js": "fd8a9dcd67770c0a",
+  "js/views/card.js": "517f967f7df83351",
   "js/views/find.js": "1e16ba5514395f30",
   "js/views/focus.js": "574468b68802fae6",
   "js/views/home.js": "2fb47a9c0a21086c",
-  "js/views/month.js": "22ff52ce30a168b9",
+  "js/views/month.js": "b33be8fbb071ffe8",
   "js/views/parts.js": "6d68ddbd9afbe1df",
   "js/views/quotes.js": "86eddbda4a2a4983",
   "js/views/review.js": "2ec338004de2aa56",
@@ -59,6 +60,6 @@ self.LEMBAR = {
   "js/views/shelf.js": "9f2899312dba84ac",
   "js/views/sources.js": "e787078e43b9fe9b",
   "manifest.webmanifest": "5de1316b916cdb17",
-  "version.js": "0958061d45f10e55"
+  "version.js": "73a2c4ecbb1dd49b"
  }
 };

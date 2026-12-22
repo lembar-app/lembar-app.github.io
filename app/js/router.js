@@ -15,6 +15,7 @@ const ROUTES = {
   focusSetup: '#/fokus/:readingId',
   month: '#/bulan',
   monthOf: '#/bulan/:month',
+  monthCard: '#/bulan/:month/story',
   quotes: '#/kutipan',
   newQuote: '#/kutipan/baru',
   editQuote: '#/kutipan/:quoteId/ubah',

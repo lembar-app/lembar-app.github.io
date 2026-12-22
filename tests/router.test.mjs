@@ -12,6 +12,11 @@ test('unknown and empty addresses go to Beranda', () => {
   assert.throws(() => href('constructor'));
 });
 
+test('the card of a month', () => {
+  assert.deepEqual(parseRoute(href('monthCard', { month: '2026-12' })), { name: 'monthCard', params: { month: '2026-12' }, redirected: false });
+  assert.equal(parseRoute('#/bulan/2026-12').name, 'monthOf');
+});
+
 test('pages of one book or reading carry its id', () => {
   const bookId = '3f2c0a51-0000-4000-8000-000000000001';
   assert.deepEqual(parseRoute(href('editBook', { bookId })), { name: 'editBook', params: { bookId }, redirected: false });

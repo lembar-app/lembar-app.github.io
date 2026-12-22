@@ -85,6 +85,7 @@ export function monthView({ month } = {}) {
         h('div', { class: 'monthbar' }, turn(-1, 'back', 'Bulan sebelumnya'), h('h2', null, monthText(`${shown}-01`)), turn(1, 'next', 'Bulan berikutnya')),
         h('p', { class: 'mute' }, facts.length ? facts.join(', ') : inMonth.size ? 'Belum ada sesi baca di bulan ini.' : 'Belum ada catatan baca di bulan ini.'),
         h('div', null, h('div', { class: 'days', 'aria-hidden': 'true' }, ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(n => h('span', { class: 'mute' }, n))), weeks.map(week))),
+      inMonth.size > 0 && h('a', { class: 'btn btn-wide', href: href('monthCard', { month: shown }) }, 'Buat kartu Story'),
       chosen && detail,
       list('Selesai dibaca', finished),
       list('Berhenti', dropped),

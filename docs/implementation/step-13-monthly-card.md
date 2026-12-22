@@ -1,0 +1,34 @@
+Status: MENUNGGU KONFIRMASI
+
+# Langkah 13 — Kartu Monthly Reads dan rilis 1.1
+
+Langkah terakhir untuk versi 1.1 (F30, F31).
+
+## Cakupan
+
+1. **Kartu Story bulan** dari tombol **Buat kartu Story** di Jejak Baca: nama bulan, ringkasan, kalender dengan pita buku, serta daftar Selesai dan Berhenti.
+2. **Sampai 4 foto** dari galeri sebagai deretan di bawah kartu. Foto bisa diganti atau dihapus.
+3. **Warna Jurnal atau warna sampul.** Warna sampul diambil dari buku selesai dengan nilai tertinggi di bulan itu.
+4. **Versi 1.1.0** berisi Langkah 11, 12, dan 13.
+
+## Aturan
+
+- Paling banyak tiga pita bertumpuk per minggu; sisanya ditulis "+N" di ujung baris tanggal.
+- Tiap daftar memuat paling banyak delapan buku, lalu "+N lainnya". Bila tidak ada buku yang berhenti, daftar Selesai yang panjang dibagi dua kolom.
+- Bila isinya padat, ukuran pita dan foto dikecilkan dulu, baru daftar dipendekkan sampai paling sedikit dua buku. Pada bulan yang sangat padat, jumlah pita per minggu turun menjadi dua.
+- Tanggal berwarna mawar adalah hari dengan sesi baca.
+- Foto hanya ada di memori selama layar kartu terbuka. Foto tidak disimpan dan tidak ikut backup.
+
+## Hasil uji di laptop (2026-12-22)
+
+- 91 tes otomatis dan cek keamanan lulus. Satu tes memeriksa bahwa semua gabungan 4–6 minggu, 0–7 pita, 0–30 buku, dan 0–4 foto muat di kartu.
+- Kartu diperiksa di Brave: bulan biasa, satu buku, enam minggu dengan delapan buku dan empat foto sekaligus, serta 24 buku dalam sebulan.
+- Lima foto sekaligus, file rusak, dan hapus foto berjalan dengan pesan yang sesuai.
+- Bulan berisi 24 buku digambar dalam 0,8–1,0 detik dengan prosesor diperlambat 4 kali (target 1,5 detik), tanpa foto.
+- Uji Langkah 04–12 diulang dan lulus.
+
+**Belum teruji:** menu bagikan, memilih foto dari galeri HP, dan hasilnya di Instagram.
+
+## Rilis
+
+Versi 1.1.0 dikirim ke GitHub setelah user setuju. Pipeline yang sama dengan 1.0 menjalankan tes sebelum menerbitkannya.

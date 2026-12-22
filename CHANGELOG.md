@@ -2,6 +2,16 @@
 
 Versi mengikuti `docs/design/10-deployment-maintenance.md`: fitur menaikkan angka tengah, perbaikan menaikkan angka terakhir.
 
+## [1.1.0] - 2026-12-22
+
+### Ditambahkan
+- Kartu Story untuk ulasan dan kutipan, dengan warna Jurnal atau warna sampul dan nama opsional.
+- Jejak Baca menampilkan buku sebagai pita dari tanggal mulai sampai selesai, daftar selesai dan berhenti, serta ringkasan bulan.
+- Kartu Story Monthly Reads dengan sampai empat foto dari galeri.
+
+### Diperbaiki
+- Warna sampul dihitung dari seluruh gambar, bukan dari bagian tengahnya.
+
 ## [1.0.0] - 2026-12-22
 
 Rilis pertama untuk pencatatan sungguhan, setelah pemasangan, tanpa internet, timer, serta backup dan pemulihan lulus diuji di HP. Isinya sama dengan 0.9.0.

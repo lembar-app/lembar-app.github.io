@@ -19,7 +19,7 @@ const byFinish = (a, b) => a.reading.finishedOn.localeCompare(b.reading.finished
 /**
  * @param {{ month: string, readings: { reading: object, book: object }[], sessions: { session: object, pages: number|null }[] }} input
  *   `sessions`: those of this month only
- * @returns `weeks[].bars[]`: `from`/`to` are columns 0–6, `row` counts from 0, `before`/`after` say that the ribbon goes on
+ * @returns `weeks[].read`: days with a session. `weeks[].bars[]`: `from`/`to` are columns 0–6, `row` counts from 0, `before`/`after` say that the ribbon goes on
  *   outside this week, `rating` is set only where a finished or dropped book ends.
  */
 export function summary({ month, readings, sessions }) {
@@ -45,12 +45,44 @@ export function summary({ month, readings, sessions }) {
     return { days, bars, rows: free.length };
   });
 
+  const read = new Set(sessions.map(x => x.session.date));
   const ended = status => readings.filter(({ reading: r }) => r.status === status && r.finishedOn?.startsWith(month)).sort(byFinish);
   const finished = ended('finished');
   return {
-    weeks,
+    weeks: weeks.map(w => ({ ...w, read: new Set(w.days.filter(d => read.has(d))) })),
     finished,
     dropped: ended('dropped'),
-    totals: { books: finished.length, pages: sum(sessions, x => x.pages), minutes: sum(sessions, x => x.session.minutes), days: new Set(sessions.map(x => x.session.date)).size },
+    totals: { books: finished.length, pages: sum(sessions, x => x.pages), minutes: sum(sessions, x => x.session.minutes), days: read.size },
   };
+}
+
+// ---------- the Story card (F30, F31) ----------
+export const PHOTOS_MAX = 4;
+export const LIST_MAX = 8;
+const ROWS_MAX = 3;           // ribbons on top of each other in one week
+const GAP = 28;
+
+/** How many lines a list takes, and how many books it shows. The rest is one line "+N lainnya". */
+const linesOf = (n, cap) => (n > cap ? cap + 1 : n);
+
+/**
+ * Sizes that make a month fit in `room` pixels: large ribbons if they fit, then smaller ones, then shorter lists.
+ * @param {{ rows: number[], finished: number, dropped: number, photos: number, room: number }} input `rows`: ribbons on top of each other, per week
+ * @returns {{ lane, day, line, photo, cap, rowsMax, columns, lines, sheet, lists, height }} heights in px; `columns`: the finished books stand in two columns
+ */
+export function cardPlan({ rows, finished, dropped, photos, room }) {
+  let plan;
+  for (const rowsMax of [ROWS_MAX, 2]) for (const cap of [LIST_MAX, 6, 5, 4, 3, 2]) for (let lane = cap === LIST_MAX ? 66 : 34; lane >= 28; lane -= lane > 34 ? 4 : 3) {
+    const day = lane > 34 ? 46 : 38;
+    const line = lane > 42 ? 52 : lane > 34 ? 46 : 41;
+    const columns = !dropped && finished > 4;
+    const lines = columns ? Math.ceil(linesOf(finished, cap) / 2) : Math.max(linesOf(finished, cap), linesOf(dropped, cap));
+    const sheet = 62 + rows.reduce((n, r) => n + day + Math.min(r, rowsMax) * lane, 0);
+    const lists = lines ? 52 + lines * line : 0;
+    const photo = photos ? Math.max(150, lane * 4) : 0;
+    const height = sheet + (lists && lists + GAP) + (photo && photo + GAP);
+    plan = { lane, day, line, photo, cap, rowsMax, columns, lines, sheet, lists, height };
+    if (height <= room) return plan;
+  }
+  return plan;
 }

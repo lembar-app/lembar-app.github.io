@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { span, summary } from '../app/js/logic/monthly.js';
+import { span, summary, cardPlan } from '../app/js/logic/monthly.js';
 import { ribbonColor, contrast, mainColor } from '../app/js/logic/card.js';
 
 let n = 0;
@@ -61,4 +61,21 @@ test('the main colour of a cover', () => {
   assert.equal(mainColor(px([60, 28, 79, 107], [40, 242, 215, 160])), '#1c4f6b');
   assert.equal(mainColor(px([75, 250, 250, 250], [25, 200, 30, 40])), '#c81e28');      // a red title on a white cover
   assert.equal(mainColor(px([100, 250, 250, 250])), '#fafafa');
+});
+
+test('days with a session are marked per week', () => {
+  const r = month([], [{ session: { date: '2026-12-03', minutes: 20 }, pages: 12 }]);
+  assert.deepEqual(r.weeks.map(w => [...w.read]), [['2026-12-03'], [], [], [], []]);
+});
+
+test('every month fits on the card', () => {
+  const room = 1920 - 500 - 196 - 70;      // as monthcard.js uses it
+  for (const weeks of [4, 5, 6]) for (let r = 0; r <= 7; r++) for (const finished of [0, 1, 4, 5, 8, 9, 30]) for (const dropped of [0, 1, 8, 20]) for (let photos = 0; photos <= 4; photos++) {
+    const p = cardPlan({ rows: Array(weeks).fill(r), finished, dropped, photos, room });
+    assert.ok(p.height <= room, JSON.stringify({ weeks, r, finished, dropped, photos, height: p.height }));
+  }
+  const usual = cardPlan({ rows: [1, 2, 2, 1, 1], finished: 4, dropped: 1, photos: 0, room });
+  assert.ok(usual.lane >= 58 && usual.cap === 8, JSON.stringify(usual));
+  const full = cardPlan({ rows: [1, 2, 2, 2, 2, 1], finished: 8, dropped: 0, photos: 4, room });      // six weeks, eight books, four photos
+  assert.ok(full.cap === 8 && full.columns, JSON.stringify(full));
 });

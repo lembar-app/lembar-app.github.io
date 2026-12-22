@@ -293,3 +293,11 @@ Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).
 - `weeks[].bars[]` juga berisi `book` dan `reading`; tanda bersambungnya bernama `before` dan `after`. `weeks[].rows` adalah jumlah baris pita.
 
 Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).
+
+## Revisi 2026-12-22: Langkah 13 implementasi
+
+- Kartu bulan digambar oleh modul `monthcard` lewat `drawMonth(data, photos)`, terpisah dari `cards`. Warna dibaca dari pilihan yang tersimpan.
+- `monthly.cardPlan({ rows, finished, dropped, photos, room })` menghitung ukuran isi kartu; fungsi murni.
+- `weeks[].read` berisi tanggal yang punya sesi baca.
+
+Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).

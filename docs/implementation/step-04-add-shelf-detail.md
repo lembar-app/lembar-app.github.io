@@ -1,4 +1,4 @@
-Status: MENUNGGU KONFIRMASI
+Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 # Langkah 04 — Tambah, Rak, dan Detail
 

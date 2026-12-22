@@ -13,7 +13,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 01 | [Fondasi dan scan barcode](step-01-foundation-scan.md) | Git, kerangka app, tema Jurnal, navigasi, validasi ISBN, kamera dan pembaca barcode (F1 sebagian) | Selesai | 2026-12-22 | [Log](logs/step-01-foundation-scan-log.md) |
 | 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB skema v1, modul `library`, aturan R1–R14, progres, urungkan hapus | Selesai | 2026-12-22 | [Log](logs/step-02-data-layer-log.md) |
 | 03 | [Sumber buku](step-03-book-sources.md) | Open Library, Google Books opsional, cover; perbandingan dengan ≥20 ISBN milik user (F2, F3) | Selesai | 2026-12-22 | [Log](logs/step-03-book-sources-log.md) |
-| 04 | [Tambah, Rak, dan Detail](step-04-add-shelf-detail.md) | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Menunggu konfirmasi | – | – |
+| 04 | [Tambah, Rak, dan Detail](step-04-add-shelf-detail.md) | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Selesai | 2026-12-22 | [Log](logs/step-04-add-shelf-detail-log.md) |
 | 05 | Sesi baca, Beranda, dan streak | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Belum | – | – |
 | 06 | Focus timer | Hitung mundur dan stopwatch, Wake Lock, lanjut setelah app tertutup (F26) | Belum | – | – |
 | 07 | Ulasan dan kutipan | Nilai, suka, ulasan, spoiler, kutipan (F14, F15, F17) | Belum | – | – |

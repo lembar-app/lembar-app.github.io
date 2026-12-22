@@ -1,4 +1,4 @@
-Status: BERJALAN (menunggu izin user untuk mengirim ke GitHub)
+Status: MENUNGGU KONFIRMASI (versi uji 0.9.0 sudah terbit)
 
 # Langkah 10 — Rilis
 
@@ -42,4 +42,18 @@ Diukur di laptop dengan prosesor diperlambat, bukan di HP.
 - Alur Langkah 04–09 diulang di Brave. Alur 04 sempat gagal sekali pada batas waktu saat dijalankan bersamaan dengan uji lain, lalu lulus dua kali saat dijalankan sendiri.
 - Service worker darurat: cache app terhapus, halaman dimuat ulang satu kali, dan buku tetap ada.
 
-**Belum teruji:** pipeline di GitHub, alamat asli, dan semua uji di HP.
+## Hasil di alamat asli (2026-12-22)
+
+- Pipeline di GitHub lulus, dan `https://lembar-app.github.io/` menyajikan versi 0.9.0. Folder `docs/` tidak ikut terbit di alamat app.
+- Di Brave laptop dengan profil baru: syarat pemasangan terpenuhi, pencarian ISBN ke Open Library berhasil, buku dan sesi tersimpan, dan app terbuka tanpa internet.
+- Sebelum dikirim, email penulis di semua commit diganti alamat anonim GitHub atas persetujuan user. Isi kode tidak berubah.
+
+## Uji di HP oleh user
+
+1. Pasang di layar utama, lalu buka dari ikonnya.
+2. Scan barcode, simpan buku, dan catat sesi.
+3. Tutup app, nyalakan mode pesawat, buka lagi, dan catat satu sesi.
+4. Jalankan timer, kunci layar beberapa menit, lalu pastikan waktunya tetap benar.
+5. Backup, hapus data situs, lalu pulihkan dari file.
+
+**Belum teruji:** semua uji di HP tersebut.

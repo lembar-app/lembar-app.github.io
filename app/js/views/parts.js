@@ -2,11 +2,20 @@
 import { h, mount } from '../dom.js';
 import * as covers from '../covers.js';
 
-/** Book edge (the app's signature, docs/design/12): `value` is 0–1; `pages` gives its thickness; `ribbon` marks the last page. */
-export function edge(value, { pages = null, ribbon = null, tall = false } = {}) {
+const shown = new Map();      // reading id → the progress last drawn
+/**
+ * Book edge (the app's signature, docs/design/12): `value` is 0–1; `pages` gives its thickness; `ribbon` marks the last page.
+ * With an `id` the edge moves from the progress it last showed to the new one.
+ */
+export function edge(value, { pages = null, ribbon = null, tall = false, id = null } = {}) {
   const thick = pages ? Math.min(80, Math.round(12 + pages / (ribbon === null ? 28 : 9))) : null;
-  return h('div', { class: ['edge', tall && 'edge-tall', ribbon !== null && 'edge-rib'], style: { '--p': `${(value ?? 0) * 100}%`, ...(thick && { '--h': `${thick}px` }) }, 'aria-hidden': 'true' },
+  const now = `${(value ?? 0) * 100}%`;
+  const before = id && shown.get(id);
+  if (id) shown.set(id, now);
+  const el = h('div', { class: ['edge', tall && 'edge-tall', ribbon !== null && 'edge-rib'], style: { '--p': before ?? now, ...(thick && { '--h': `${thick}px` }) }, 'aria-hidden': 'true' },
     h('i'), ribbon !== null && h('u', null, ribbon));
+  if (before && before !== now) requestAnimationFrame(() => requestAnimationFrame(() => el.style.setProperty('--p', now)));
+  return el;
 }
 
 const COLORS = [['#7a2e4d', '#ffe3ea'], ['#3b3560', '#efe6ff'], ['#2f5d62', '#e2f4f1'], ['#8a4b2a', '#ffeedd'], ['#4f5b2e', '#f1f4d8'], ['#5a4764', '#f6eaf5']];
@@ -45,6 +54,22 @@ export function coverSet() {
 /** Picture chosen in a form, before it is saved. */
 export function picture(book, src) {
   return h('span', { class: 'cover', 'aria-hidden': 'true' }, plainCover(book), src && h('img', { src, alt: '', referrerpolicy: 'no-referrer' }));
+}
+
+/**
+ * Bottom sheet. Closes with Batal, the Back button, or a tap beside it.
+ * @param {(close: () => void) => any} build returns the content
+ */
+export function sheet(label, build) {
+  const el = h('dialog', { class: 'sheet', 'aria-label': label });
+  const close = () => el.close();
+  el.append(h('div', { class: 'sheet-in' }, build(close)));
+  el.addEventListener('click', ev => { if (ev.target === el) close(); });
+  el.addEventListener('close', () => { removeEventListener('hashchange', close); el.remove(); });
+  addEventListener('hashchange', close);
+  document.body.append(el);
+  el.showModal();
+  return el;
 }
 
 const bar = h('div', { class: 'toast', role: 'status', hidden: true });

@@ -3,10 +3,11 @@ import { h, mount } from '../dom.js';
 import { go, href } from '../router.js';
 import * as lib from '../library.js';
 import * as covers from '../covers.js';
-import { STATUS_NAME, readingDates } from '../logic/format.js';
+import { STATUS_NAME, readingDates, durationText } from '../logic/format.js';
 import { currentOf, progressOf, todayLocal } from '../logic/rules.js';
 import { logError } from '../errorlog.js';
 import { SOURCE_NAME } from './find.js';
+import { openSession, sessionRow } from './session.js';
 import { coverSet, edge, field, showErrors, toast } from './parts.js';
 
 const TRIED = 'lembar.coverTried';
@@ -22,6 +23,7 @@ function retryCover(book) {
   covers.fetchFor(book.id).catch(err => logError(err, { where: 'cover' }));
 }
 
+const minutes = list => list.reduce((n, s) => n + (s.minutes ?? 0), 0);
 const missing = err => h('div', { class: 'pad stack' }, h('p', null, err.message), h('a', { class: 'btn', href: href('shelf') }, 'Buka rak'));
 
 export function bookView({ bookId }) {
@@ -29,6 +31,7 @@ export function bookView({ bookId }) {
   const body = h('div');
   let gone = false;
   let deleted = false;
+  let all = false;       // whether every session is listed
 
   async function change(readingId, patch, done) {
     try { await lib.updateReading(readingId, patch); toast(done); } catch (err) { toast(Object.values(err.details?.fields ?? {})[0] ?? err.message); }
@@ -46,8 +49,9 @@ export function bookView({ bookId }) {
   async function draw() {
     if (deleted) return;
     const { book, readings, cover } = await lib.getBook(bookId);
-    if (gone) return;
     const r = currentOf(readings);
+    const sessions = await lib.listSessions(r.id);
+    if (gone || deleted) return;
     set.clear();
     const editReading = href('editReading', { readingId: r.id });
     const facts = [['Penerbit', book.publisher], ['Tahun terbit', book.year], ['ISBN', book.isbn13], ['Sumber data', SOURCE_NAME[book.source]]].filter(([, v]) => v);
@@ -57,14 +61,20 @@ export function bookView({ bookId }) {
       h('div', { class: 'band' }, set.of(book), h('div', { class: 'stack' },
         h('p', null, book.authors.join(', ') || 'Penulis belum diisi'), h('h2', null, book.title), book.subtitle && h('p', null, book.subtitle),
         h('p', null, [book.genres.join(', '), book.totalPages && `${book.totalPages} halaman`].filter(Boolean).join(', ')))),
-      edge(progress, { pages: book.totalPages ?? 200, ribbon: r.status !== 'want' && r.status !== 'finished' && r.position > 0 ? (r.unit === 'percent' ? `${r.position}%` : r.position) : null }),
+      edge(progress, { id: r.id, pages: book.totalPages ?? 200, ribbon: r.status !== 'want' && r.status !== 'finished' && r.position > 0 ? (r.unit === 'percent' ? `${r.position}%` : r.position) : null }),
       h('div', { class: 'pad stack stack-l' },
         h('div', { class: 'stack' },
           h('p', { class: 'facts' }, h('span', { class: 'tag' }, STATUS_NAME[r.status]), h('span', { class: 'mute' }, readingDates(r))),
           where && h('p', null, where),
-          r.status === 'want' && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => change(r.id, { status: 'reading' }, 'Selamat membaca') }, 'Mulai membaca'),
-          r.status === 'reading' && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => change(r.id, { status: 'finished' }, 'Ditandai selesai') }, 'Tandai selesai'),
-          h('a', { class: 'btn btn-line btn-wide', href: editReading }, 'Ubah status dan tanggal')),
+          (r.status === 'want' || r.status === 'reading') && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => openSession(r.id) }, 'Catat sesi'),
+          r.status === 'want' && h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => change(r.id, { status: 'reading' }, 'Selamat membaca') }, 'Mulai membaca'),
+          r.status === 'reading' && h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => change(r.id, { status: 'finished' }, 'Ditandai selesai') }, 'Tandai selesai'),
+          h('a', { class: 'link', href: editReading }, 'Ubah status dan tanggal')),
+        r.status !== 'want' && h('section', { class: 'stack' },
+          h('div', { class: 'head' }, h('h2', null, 'Sesi baca'), !['want', 'reading'].includes(r.status) && h('button', { class: 'link', type: 'button', onclick: () => openSession(r.id) }, 'Tambah')),
+          sessions.length ? h('p', { class: 'mute' }, [`${sessions.length} sesi`, minutes(sessions) && durationText(minutes(sessions))].filter(Boolean).join(', ')) : h('p', { class: 'mute' }, 'Belum ada sesi yang dicatat.'),
+          h('div', { class: 'rows' }, (all ? sessions : sessions.slice(0, 6)).map(s => sessionRow(s, { totalPages: r.totalPages }))),
+          !all && sessions.length > 6 && h('button', { class: 'link', type: 'button', onclick: () => { all = true; draw(); } }, `Lihat semua ${sessions.length} sesi`)),
         facts.length > 0 && h('section', { class: 'stack' }, h('h2', null, 'Data buku'), h('dl', { class: 'data' }, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),
         h('div', { class: 'stack' },
           h('a', { class: 'btn btn-line btn-wide', href: href('editBook', { bookId }) }, 'Ubah data buku'),

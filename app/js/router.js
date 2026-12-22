@@ -10,6 +10,7 @@ const ROUTES = {
   editBook: '#/buku/:bookId/ubah',
   editReading: '#/putaran/:readingId/ubah',
   month: '#/bulan',
+  monthOf: '#/bulan/:month',
   quotes: '#/kutipan',
   settings: '#/pengaturan',
 };

@@ -252,3 +252,10 @@ Rincian: [Langkah 03](../implementation/step-03-book-sources.md).
 - `#/tambah/manual` juga dipakai untuk memeriksa hasil pencarian sebelum disimpan (F5).
 
 Rincian: [Langkah 04](../implementation/step-04-add-shelf-detail.md).
+
+## Revisi 2026-12-22: Langkah 05 implementasi
+
+- `library` mendapat `readingDays()` (tanggal yang punya sesi, untuk streak) dan `sessionsBetween(from, to)` (sesi beserta buku dan jumlah halamannya, untuk Bulan).
+- Rute `#/bulan/:month` (`YYYY-MM`) ditambahkan.
+
+Rincian: [Langkah 05](../implementation/step-05-sessions-home-streak.md).

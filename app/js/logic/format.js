@@ -21,6 +21,20 @@ export function readingDates({ status, startedOn, finishedOn }) {
   return to || (from ? `Mulai ${from}` : 'Tanpa tanggal');
 }
 
+/** What a session covered. `from` means "done up to here", so 120 to 150 is shown as pages 121–150. */
+export function sessionRange({ unit, from, to }) {
+  if (unit === 'percent') return from === to ? `${to}%, dibaca ulang` : `${from}%–${to}%`;
+  if (from === to) return `hlm. ${to}, dibaca ulang`;
+  return from + 1 === to ? `hlm. ${to}` : `hlm. ${from + 1}–${to}`;
+}
+
+/** 135 → "2 jam 15 menit" */
+export function durationText(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h && `${h} jam`, (m || !h) && `${m} menit`].filter(Boolean).join(' ');
+}
+
 export const splitList = text => String(text ?? '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
 
 /** Typed whole number → number, empty → null, anything else → NaN so that validation refuses it. */

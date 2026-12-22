@@ -1,0 +1,70 @@
+// #/beranda: the book in hand, the streak and the last seven days (F7–F9, F27).
+import { h, mount, icon } from '../dom.js';
+import { href } from '../router.js';
+import * as lib from '../library.js';
+import { todayLocal } from '../logic/rules.js';
+import { summary, addDays } from '../logic/streak.js';
+import { dateText } from '../logic/format.js';
+import { openSession } from './session.js';
+import { coverSet, edge } from './parts.js';
+
+const DAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+/** Where the reader is, in words. */
+export function whereText({ current: r }) {
+  if (r.unit === 'percent') return `${r.position}%`;
+  return r.totalPages ? `Halaman ${r.position} dari ${r.totalPages}` : `Halaman ${r.position}`;
+}
+const leftText = ({ current: r, progress }) => (progress >= 1 ? 'Sudah di akhir buku' : r.unit === 'percent' ? `${100 - r.position}% lagi` : r.totalPages ? `${r.totalPages - r.position} halaman lagi` : whereText({ current: r }));
+
+function streakPart(days, today) {
+  const { current, longest, readToday } = summary(days, today);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  return h('section', { class: 'pad stack' },
+    h('div', { class: 'head' }, h('h2', null, current ? `${current} hari berturut-turut` : 'Belum ada streak'), longest > 0 && h('span', { class: 'mute' }, `rekor ${longest}`)),
+    h('div', { class: 'week' }, week.map(d => {
+      const on = days.has(d);
+      return h('div', { role: 'img', 'aria-label': `${dateText(d)}, ${on ? 'membaca' : 'tidak membaca'}` }, h('span', { class: ['dot', on && 'on', d === today && 'now'] }, Number(d.slice(8))), h('span', null, DAY[new Date(`${d}T00:00`).getDay()]));
+    })),
+    h('p', { class: 'mute' }, readToday ? 'Hari ini sudah membaca.' : 'Belum membaca hari ini. Satu sesi sudah cukup.'));
+}
+
+export function homeView() {
+  const covers = coverSet();
+  const body = h('div');
+  let gone = false;
+  let run = 0;
+
+  async function draw() {
+    const mine = ++run;
+    const [reading, days, { counts }] = await Promise.all([lib.listReading(), lib.readingDays(), lib.shelfFacets()]);
+    if (gone || mine !== run) return;
+    covers.clear();
+    if (!counts.all) {
+      mount(body, h('div', { class: 'empty' }, edge(0, { tall: true }), h('h2', null, 'Buku apa yang sedang di tanganmu?'),
+        h('p', null, 'Scan barcode di sampul belakang, atau ketik judulnya. Sesi baca pertama memulai streak.'), h('a', { class: 'btn', href: href('add') }, icon('plus'), 'Tambah buku')));
+      return;
+    }
+    const [first, ...rest] = reading;
+    const today = todayLocal();
+    mount(body,
+      first ? [
+        h('a', { class: 'band hero', href: href('book', { bookId: first.book.id }) }, covers.of(first.book), h('div', { class: 'stack' },
+          h('p', null, first.book.authors.join(', ')), h('h2', null, first.book.title), h('p', null, leftText(first)))),
+        edge(first.progress, { id: first.current.id, pages: first.current.totalPages ?? 200, ribbon: first.current.unit === 'percent' ? `${first.current.position}%` : first.current.position }),
+        h('div', { class: 'pad' }, h('button', { class: 'btn btn-wide', type: 'button', onclick: () => openSession(first.current.id) }, 'Catat sesi')),
+      ] : h('div', { class: 'pad stack' }, h('h2', null, 'Tidak ada buku yang sedang dibaca'), h('a', { class: 'btn', href: href('shelf') }, 'Pilih dari rak')),
+      streakPart(days, today),
+      rest.length > 0 && h('section', { class: 'pad' }, h('h2', null, 'Juga dibaca'), rest.map(v => h('a', { class: 'also', href: href('book', { bookId: v.book.id }) }, covers.of(v.book),
+        h('span', null, h('b', null, v.book.title), edge(v.progress, { id: v.current.id }), h('span', { class: 'mute' }, whereText(v)))))));
+  }
+
+  const fail = err => { if (!gone) mount(body, h('p', { class: 'pad' }, err.message)); };
+  const again = () => draw().catch(fail);
+  // The app can stay open past midnight: "today" is worked out again when it comes back on screen.
+  const onShow = () => { if (document.visibilityState === 'visible') again(); };
+  again();
+  const off = lib.onChange(again);
+  document.addEventListener('visibilitychange', onShow);
+  return { title: 'Lembar', body, dispose() { gone = true; off(); document.removeEventListener('visibilitychange', onShow); covers.dispose(); } };
+}

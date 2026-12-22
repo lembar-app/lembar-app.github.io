@@ -4,11 +4,12 @@ import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
 import {
   validateBook, validateSession, changeReading, applySessions, newReading, currentOf, progressOf, atEnd,
-  isActive, bySessionOrder, filterBooks, paginate, invalid,
+  isActive, bySessionOrder, pagesOf, filterBooks, paginate, invalid,
 } from './logic/rules.js';
 
 export const UNDO_WINDOW_MS = 6000;      // the UI offers undo for 5 s
 
+let days = null;       // Promise<Set<date>> with a session, rebuilt after a change
 let cache = null;      // Promise<{ books: Map, readings: Map }>
 const listeners = new Set();
 
@@ -27,7 +28,7 @@ export function invalidate() { cache = null; emit(); }
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 /** Tell views that something they show changed; also used by the covers module. */
 export function notify() { emit(); }
-function emit() { for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
+function emit() { days = null; for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
 
 const notFound = (code, id) => new AppError(code, undefined, { id });
 const newId = () => crypto.randomUUID();
@@ -324,6 +325,28 @@ export async function removeSession(sessionId) {
   const { session, reading } = await writeSession(readingIdOfSession(sessionId), sessions => ({ session: sessions.find(x => x.id === sessionId), op: 'delete' }));
   const undo = async () => { await writeSession(() => session.readingId, () => ({ session, op: 'add', unit: session.unit })); };
   return { reading, undo, expiresAt: expiry() };
+}
+
+/** Every date with at least one session (Q10). Only the index keys are read. */
+export function readingDays() {
+  days ||= tx(['sessions'], 'readonly', s => new Promise((resolve, reject) => {
+    const found = new Set();
+    const r = s.sessions.index('byDate').openKeyCursor(null, 'nextunique');
+    r.onerror = () => reject(r.error);
+    r.onsuccess = () => { const c = r.result; if (c) { found.add(c.key); c.continue(); } else resolve(found); };
+  })).catch(err => { days = null; throw err; });
+  return days;
+}
+
+/** Sessions between two dates with their book and page count (R7), oldest first. */
+export async function sessionsBetween(from, to) {
+  const c = await load();
+  const list = await tx(['sessions'], 'readonly', s => req(s.sessions.index('byDate').getAll(IDBKeyRange.bound(from, to))));
+  return list.sort(bySessionOrder).flatMap(session => {
+    const reading = c.readings.get(session.readingId);
+    const book = reading && c.books.get(reading.bookId);
+    return book ? [{ session, book, pages: pagesOf(session, reading.totalPages) }] : [];
+  });
 }
 
 /** Sessions of one reading, newest first. */

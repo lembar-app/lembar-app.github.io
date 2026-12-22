@@ -21,7 +21,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 09 | [Offline dan pemasangan](step-09-offline-install.md) | Service worker, pasang di HP, pemberitahuan versi baru | Selesai | 2026-12-22 | [Log](logs/step-09-offline-install-log.md) |
 | 10 | [Rilis 1.0](step-10-release.md) | GitHub Actions, uji performa dan pemulihan di HP, rilis | Selesai | 2026-12-22 | [Log](logs/step-10-release-log.md) |
 | 11 | [Kartu Story ulasan dan kutipan](step-11-story-cards.md) | Kartu 1080×1920, warna, bagikan, nama di kartu (F19, F20) | Selesai | 2026-12-22 | [Log](logs/step-11-story-cards-log.md) |
-| 12 | [Pita buku di Jejak Baca](step-12-book-ribbons.md) | Pita dari tanggal mulai sampai selesai, daftar selesai dan berhenti (F29) | Menunggu konfirmasi | – | – |
+| 12 | [Pita buku di Jejak Baca](step-12-book-ribbons.md) | Pita dari tanggal mulai sampai selesai, daftar selesai dan berhenti (F29) | Selesai | 2026-12-22 | [Log](logs/step-12-book-ribbons-log.md) |
 | 13 | Kartu Monthly Reads dan rilis 1.1 | Kartu bulan, sampai 4 foto, rilis (F30, F31) | Belum | – | – |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.

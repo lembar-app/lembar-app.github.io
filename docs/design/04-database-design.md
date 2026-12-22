@@ -203,3 +203,9 @@ Tidak ada. [Estimasi biaya](pricing-estimate.md) tidak berubah.
 Skema tidak berubah. Beberapa keadaan yang belum disebut R1–R14 diperjelas: tanggal mulai mengikuti sesi tertua, tanggal selesai tidak boleh sebelum sesi terakhir, dan buku yang sudah punya sesi, nilai, suka, atau ulasan tidak bisa kembali ke "Ingin dibaca".
 
 Rincian: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).
+
+## Revisi 2026-12-22: Langkah 12 implementasi
+
+`covers` mendapat field `colorRule`, penanda cara `color` dihitung. Sampul tanpa penanda terbaru dihitung ulang sekali saat warnanya dipakai. Skema tetap v1, karena field ini tidak memakai index dan boleh kosong.
+
+Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).

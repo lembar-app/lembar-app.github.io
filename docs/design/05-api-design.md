@@ -286,3 +286,10 @@ Rincian: [Langkah 07](../implementation/step-07-review-quotes.md).
 - Tanggal selesai dan total halaman disesuaikan bila sesi gabungan dari dua perangkat melewatinya.
 
 Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).
+
+## Revisi 2026-12-22: Langkah 12 implementasi
+
+- `monthly.summary({ month, readings, sessions })` menerima datanya langsung supaya tetap fungsi murni. `library.allReadings()` menyediakan semua putaran beserta bukunya.
+- `weeks[].bars[]` juga berisi `book` dan `reading`; tanda bersambungnya bernama `before` dan `after`. `weeks[].rows` adalah jumlah baris pita.
+
+Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).

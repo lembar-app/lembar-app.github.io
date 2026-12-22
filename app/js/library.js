@@ -206,6 +206,12 @@ export async function changeTimes() {
 /** Every book by id, for modules that join on it. Read only. */
 export async function allBooks() { return (await load()).books; }
 
+/** Every reading with its book. Read only. */
+export async function allReadings() {
+  const { books, readings } = await load();
+  return [...readings.values()].flatMap(reading => { const book = books.get(reading.bookId); return book ? [{ reading, book }] : []; });
+}
+
 export async function findByIsbn(isbn13) {
   return [...(await load()).books.values()].find(b => isbn13 && b.isbn13 === isbn13) ?? null;
 }

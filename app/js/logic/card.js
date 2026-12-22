@@ -65,6 +65,31 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * The colour that stands out on a picture: similar pixels are counted together, and lively ones count for more than grey or white.
+ * @param {ArrayLike<number>} rgba pixels as canvas gives them
+ */
+export function mainColor(rgba) {
+  const groups = new Map();
+  for (let i = 0; i < rgba.length; i += 4) {
+    const [r, g, b] = [rgba[i], rgba[i + 1], rgba[i + 2]];
+    const weight = 0.3 + (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    const key = (r >> 5 << 6) | (g >> 5 << 3) | b >> 5;
+    const sum = groups.get(key) ?? [0, 0, 0, 0];
+    [r * weight, g * weight, b * weight, weight].forEach((v, k) => { sum[k] += v; });
+    groups.set(key, sum);
+  }
+  const best = [...groups.values()].reduce((a, b) => (b[3] > a[3] ? b : a));
+  return `#${best.slice(0, 3).map(v => Math.round(v / best[3]).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** The cover's colour, darkened only as far as white text needs (4,5:1). */
+export function ribbonColor(color) {
+  let t = 0;
+  while (contrast(mix(color, '#120d14', t), '#ffffff') < 4.5) t += 0.05;
+  return mix(color, '#120d14', t);
+}
+
 /** `sampul` darkens the cover's colour until white text is easy to read on it, whatever the cover looks like. */
 export function cardColors(kind, coverColor) {
   if (kind !== 'sampul') return { bg: '#e6d5f1', ink: '#3d2a3e', edge: '#ad3f5a', paper: '#f6f0fa', sheet: '#cdb7d8' };

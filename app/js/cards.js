@@ -30,7 +30,7 @@ async function prepare(book, words) {
     ...[`700 80px ${DISP}`, `400 40px ${TEXT}`, `700 40px ${TEXT}`].map(f => document.fonts.load(f, words).catch(() => {})),
   ]);
   const picture = stored && await createImageBitmap(stored.blob).catch(() => null);
-  return { picture, color: picture ? stored.color : plainColors(book)[0] };
+  return { picture, color: picture ? await covers.colorOf(stored) : plainColors(book)[0] };
 }
 
 function start(colors) {

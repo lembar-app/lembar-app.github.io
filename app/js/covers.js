@@ -2,12 +2,23 @@
 import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
 import { invalid, isCoverUrl, todayLocal } from './logic/rules.js';
+import { mainColor } from './logic/card.js';
 import { logError } from './errorlog.js';
 import { notify } from './library.js';
 
 const LONGEST = 1200;             // px, longest side that is stored
 const TIMEOUT_MS = 20_000;        // archive.org is often slow, and nobody waits for it
+const COLOR_RULE = 2;             // 1.0 kept the middle of the picture as its colour; such covers are looked at again once
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);      // never SVG
+
+function colorIn(picture) {
+  const small = document.createElement('canvas');
+  small.width = small.height = 32;
+  const ctx = small.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(picture, 0, 0, 32, 32);
+  return mainColor(ctx.getImageData(0, 0, 32, 32).data);
+}
 
 async function draw(blob) {
   const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
@@ -19,13 +30,7 @@ async function draw(blob) {
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const dot = document.createElement('canvas');
-    dot.width = dot.height = 1;
-    const c = dot.getContext('2d');
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(canvas, 0, 0, 1, 1);
-    const color = `#${[...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('')}`;
-    return { canvas, width: canvas.width, height: canvas.height, color, scaled: k < 1 };
+    return { canvas, width: canvas.width, height: canvas.height, color: colorIn(canvas), scaled: k < 1 };
   } finally { bmp.close(); }
 }
 const toJpeg = canvas => new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/jpeg', 0.86));
@@ -56,7 +61,7 @@ async function save(bookId, cover, origin, quiet = false) {
     const old = await req(s.covers.get(bookId));
     if (origin !== 'user' && old?.origin === 'user') return old;      // a download never replaces the user's photo
     const now = Date.now();
-    const next = { bookId, ...cover, origin, createdAt: old?.createdAt ?? now, updatedAt: now };
+    const next = { bookId, ...cover, colorRule: COLOR_RULE, origin, createdAt: old?.createdAt ?? now, updatedAt: now };
     await req(s.covers.put(next));
     return next;
   });
@@ -113,4 +118,18 @@ export async function setPhoto(bookId, file) {
 }
 
 export const get = async bookId => (await tx(['covers'], 'readonly', s => req(s.covers.get(bookId)))) ?? null;
+
+/** The main colour of a stored cover. One that was measured the old way is measured again and kept. */
+export async function colorOf(cover) {
+  if (cover.colorRule === COLOR_RULE) return cover.color;
+  const bmp = await createImageBitmap(cover.blob).catch(() => null);
+  if (!bmp) return cover.color;
+  const color = colorIn(bmp);
+  bmp.close();
+  await tx(['covers'], 'readwrite', async s => {
+    const now = await req(s.covers.get(cover.bookId));
+    if (now?.updatedAt === cover.updatedAt) await req(s.covers.put({ ...now, color, colorRule: COLOR_RULE }));
+  }).catch(() => {});      // only a shortcut for next time
+  return color;
+}
 export async function remove(bookId) { await tx(['covers'], 'readwrite', s => req(s.covers.delete(bookId))); notify(); }

@@ -64,6 +64,7 @@ export function bookView({ bookId }) {
           h('div', { class: 'head' }, h('h2', null, 'Penilaian'), rated && h('a', { class: 'link', href: href('review', { readingId: r.id }) }, 'Ubah')),
           (r.rating !== null || r.liked || r.spoiler) && h('p', { class: 'facts' }, r.rating !== null && h('span', { class: 'score' }, formatRating(r.rating)), r.liked && h('span', { class: 'tag' }, 'Disukai'), r.spoiler && h('span', { class: 'tag' }, 'Ada spoiler')),
           r.review && h('p', { class: 'prose' }, r.review),
+          rated && h('a', { class: 'btn btn-line btn-wide', href: href('readingCard', { readingId: r.id }) }, 'Buat kartu Story'),
           !rated && h('a', { class: ['btn', 'btn-wide', r.status === 'reading' && 'btn-line'], href: href('review', { readingId: r.id }) }, 'Beri nilai dan ulasan')),
         h('section', { class: 'stack' },
           h('div', { class: 'head' }, h('h2', null, 'Kutipan'), h('a', { class: 'link', href: href('bookQuote', { bookId }) }, 'Tambah')),

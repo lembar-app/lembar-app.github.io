@@ -7,7 +7,9 @@ import { listErrors, errorsAsText, clearErrors } from '../errorlog.js';
 import { APP_VERSION } from '../../version.js';
 import { googlePanel } from './sources.js';
 import { backupPanel, sizeText } from './backup.js';
-import { toast } from './parts.js';
+import { cardName } from '../cards.js';
+import { CARD_NAME_MAX } from '../logic/card.js';
+import { field, toast } from './parts.js';
 
 const THEMES = { auto: 'Ikuti HP', light: 'Terang', dark: 'Gelap' };
 
@@ -15,6 +17,11 @@ function themePanel() {
   const now = window.lembarTheme.get();
   return h('section', { class: 'stack' }, h('h2', null, 'Tampilan'), h('fieldset', { class: 'choices thirds' }, h('legend', { class: 'visually-hidden' }, 'Tampilan'),
     Object.entries(THEMES).map(([value, name]) => h('label', null, h('input', { type: 'radio', name: 'theme', value, checked: value === now, onchange: () => window.lembarTheme.set(value) }), h('span', null, name)))));
+}
+
+function cardPanel() {
+  const name = field('cardName', 'Nama di kartu', { type: 'text', maxlength: String(CARD_NAME_MAX), value: cardName.get(), onchange: ev => { cardName.set(ev.target.value.trim()); toast('Nama di kartu tersimpan'); } }, { hint: 'Tampil di kartu Story yang dibagikan. Kosongkan bila tidak perlu.' });
+  return h('section', { class: 'stack' }, h('h2', null, 'Kartu Story'), name);
 }
 
 function storagePanel() {
@@ -83,7 +90,7 @@ export function settingsView() {
   const off = lib.onChange(refresh);
   return {
     title: 'Pengaturan', back: true,
-    body: h('div', { class: 'pad stack stack-l' }, backup.el, themePanel(), googlePanel(), storage.el, app.el, errorPanel()),
+    body: h('div', { class: 'pad stack stack-l' }, backup.el, themePanel(), cardPanel(), googlePanel(), storage.el, app.el, errorPanel()),
     dispose() { gone = true; off(); app.dispose(); },
   };
 }

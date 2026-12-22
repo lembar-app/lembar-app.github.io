@@ -16,11 +16,12 @@ export function quoteItem(quote, source) {
   const where = locationText(quote.location);
   return h('article', { class: 'quote' }, h('blockquote', null, quote.text), quote.note && h('p', { class: 'note' }, quote.note),
     h('div', { class: 'from' }, source?.cover, h('span', { class: 'mute' }, [source?.title, where].filter(Boolean).join(', ')),
+      h('a', { class: 'link', href: href('quoteCard', { quoteId: quote.id }), 'aria-label': `Kartu Story dari kutipan: ${quote.text.slice(0, 60)}` }, 'Kartu'),
       h('a', { class: 'link', href: href('editQuote', { quoteId: quote.id }), 'aria-label': `Ubah kutipan: ${quote.text.slice(0, 60)}` }, 'Ubah')));
 }
 
 export function quotesView(_, { from } = {}) {
-  if (!['editQuote', 'newQuote'].includes(from)) state = { ...state, pages: 1, scroll: 0 };
+  if (!['editQuote', 'newQuote', 'quoteCard'].includes(from)) state = { ...state, pages: 1, scroll: 0 };
   const covers = coverSet();
   const body = h('div');
   const list = h('div', { class: 'stack stack-l' });

@@ -256,3 +256,9 @@ textarea.long { min-height: 160px; }
 .notice p { flex: 1 0 100%; }
 .notice .link { display: inline-flex; align-items: center; padding: 0; color: inherit; }
 .report { max-height: 320px; margin: 8px 0 0; padding: 12px; overflow: auto; border-radius: 14px; background: var(--card); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- Story card ---------- */
+.card-img { display: block; width: min(100%, 320px, 32dvh); min-width: 200px; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: 0 2px 14px rgb(20 8 22 / .28); }
+.card-img[aria-busy] { opacity: .6; }
+.stack > .stack:empty { display: none; }
+.mute a { color: inherit; font-weight: 700; }

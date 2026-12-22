@@ -19,11 +19,15 @@ export function edge(value, { pages = null, ribbon = null, tall = false, id = nu
 }
 
 const COLORS = [['#7a2e4d', '#ffe3ea'], ['#3b3560', '#efe6ff'], ['#2f5d62', '#e2f4f1'], ['#8a4b2a', '#ffeedd'], ['#4f5b2e', '#f1f4d8'], ['#5a4764', '#f6eaf5']];
-/** Stand-in cover: title and author on one of the theme's colours, always the same one for the same title. */
-function plainCover(book) {
+/** Background and text colour of the stand-in cover, always the same for the same title. */
+export function plainColors(book) {
   let n = 0;
   for (const c of book.title) n = (n * 31 + c.codePointAt(0)) >>> 0;
-  const [bg, ink] = COLORS[n % COLORS.length];
+  return COLORS[n % COLORS.length];
+}
+/** Stand-in cover: title and author on one of the theme's colours. */
+function plainCover(book) {
+  const [bg, ink] = plainColors(book);
   return h('span', { class: 'cover-plain', style: { background: bg, color: ink } }, h('b', null, book.title || 'Tanpa judul'), h('small', null, book.authors[0] ?? ''));
 }
 

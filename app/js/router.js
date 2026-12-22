@@ -18,6 +18,8 @@ const ROUTES = {
   quotes: '#/kutipan',
   newQuote: '#/kutipan/baru',
   editQuote: '#/kutipan/:quoteId/ubah',
+  readingCard: '#/story/putaran/:readingId',
+  quoteCard: '#/story/kutipan/:quoteId',
   settings: '#/pengaturan',
 };
 const ID = /^[\w-]{1,64}$/;

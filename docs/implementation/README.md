@@ -19,7 +19,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 07 | [Ulasan dan kutipan](step-07-review-quotes.md) | Nilai, suka, ulasan, spoiler, kutipan (F14, F15, F17) | Selesai | 2026-12-22 | [Log](logs/step-07-review-quotes-log.md) |
 | 08 | [Backup dan pengaturan](step-08-backup-settings.md) | Ekspor/impor, pengingat 14 hari, key Google Books, log error (F24) | Selesai | 2026-12-22 | [Log](logs/step-08-backup-settings-log.md) |
 | 09 | [Offline dan pemasangan](step-09-offline-install.md) | Service worker, pasang di HP, pemberitahuan versi baru | Selesai | 2026-12-22 | [Log](logs/step-09-offline-install-log.md) |
-| 10 | [Rilis 1.0](step-10-release.md) | GitHub Actions, uji performa dan pemulihan di HP, rilis | Menunggu konfirmasi | – | – |
+| 10 | [Rilis 1.0](step-10-release.md) | GitHub Actions, uji performa dan pemulihan di HP, rilis | Selesai | 2026-12-22 | [Log](logs/step-10-release-log.md) |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
 

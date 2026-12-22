@@ -124,3 +124,10 @@ Tidak ada. [Estimasi biaya](pricing-estimate.md) tidak berubah.
 
 - **Akses app lain dan S17:** Cinescope tidak bisa membaca data Lembar. Peringatan yang tersisa: jangan menerbitkan app lain di organisasi yang sama.
 - **Key Google Books:** pembatasan situs memakai `https://<organisasi>.github.io/*`, bukan `https://postfoxes.github.io/*`.
+
+## Revisi 2026-12-22: Langkah 10 implementasi
+
+- Pembatasan situs untuk key Google Books memakai `https://lembar-app.github.io/*`, sesuai alamat final.
+- Commit memakai alamat email anonim GitHub, karena riwayat repo bisa dibaca siapa pun.
+
+Rincian: [log Langkah 10](../implementation/logs/step-10-release-log.md).

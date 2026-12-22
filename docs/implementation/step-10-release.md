@@ -1,4 +1,4 @@
-Status: MENUNGGU KONFIRMASI (versi uji 0.9.0 sudah terbit)
+Status: SELESAI (dikonfirmasi user 2026-12-22)
 
 # Langkah 10 — Rilis
 
@@ -56,4 +56,4 @@ Diukur di laptop dengan prosesor diperlambat, bukan di HP.
 4. Jalankan timer, kunci layar beberapa menit, lalu pastikan waktunya tetap benar.
 5. Backup, hapus data situs, lalu pulihkan dari file.
 
-**Belum teruji:** semua uji di HP tersebut.
+User menyatakan semuanya berhasil pada 2026-12-22, lalu versi 1.0.0 terbit.

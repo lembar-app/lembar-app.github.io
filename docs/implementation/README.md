@@ -17,7 +17,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 05 | [Sesi baca, Beranda, dan streak](step-05-sessions-home-streak.md) | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Selesai | 2026-12-22 | [Log](logs/step-05-sessions-home-streak-log.md) |
 | 06 | [Focus timer](step-06-focus-timer.md) | Hitung mundur dan stopwatch, Wake Lock, lanjut setelah app tertutup (F26) | Selesai | 2026-12-22 | [Log](logs/step-06-focus-timer-log.md) |
 | 07 | [Ulasan dan kutipan](step-07-review-quotes.md) | Nilai, suka, ulasan, spoiler, kutipan (F14, F15, F17) | Selesai | 2026-12-22 | [Log](logs/step-07-review-quotes-log.md) |
-| 08 | Backup dan pengaturan | Ekspor/impor, pengingat 14 hari, key Google Books, log error (F24) | Belum | – | – |
+| 08 | [Backup dan pengaturan](step-08-backup-settings.md) | Ekspor/impor, pengingat 14 hari, key Google Books, log error (F24) | Menunggu konfirmasi | – | – |
 | 09 | Offline dan pemasangan | Service worker, pasang di HP, pemberitahuan versi baru | Belum | – | – |
 | 10 | Rilis 1.0 | GitHub Actions, uji performa dan pemulihan di HP, rilis | Belum | – | – |
 

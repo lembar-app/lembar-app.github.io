@@ -8,6 +8,8 @@ import { summary, addDays } from '../logic/streak.js';
 import { dateText, timeText } from '../logic/format.js';
 import { openSession } from './session.js';
 import { coverSet, edge } from './parts.js';
+import { alert } from '../backup.js';
+import { alertPart } from './backup.js';
 
 const DAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
@@ -47,18 +49,19 @@ export function homeView() {
 
   async function draw() {
     const mine = ++run;
-    const [reading, days, { counts }, running] = await Promise.all([lib.listReading(), lib.readingDays(), lib.shelfFacets(), timerPart()]);
+    const [reading, days, { counts }, running, warning] = await Promise.all([lib.listReading(), lib.readingDays(), lib.shelfFacets(), timerPart(), alert().catch(() => null)]);
     if (gone || mine !== run) return;
     covers.clear();
     if (!counts.all) {
       mount(body, h('div', { class: 'empty' }, edge(0, { tall: true }), h('h2', null, 'Buku apa yang sedang di tanganmu?'),
-        h('p', null, 'Scan barcode di sampul belakang, atau ketik judulnya. Sesi baca pertama memulai streak.'), h('a', { class: 'btn', href: href('add') }, icon('plus'), 'Tambah buku')));
+        h('p', null, 'Scan barcode di sampul belakang, atau ketik judulnya. Sesi baca pertama memulai streak.'), h('a', { class: 'btn', href: href('add') }, icon('plus'), 'Tambah buku'),
+        h('p', null, 'Punya file backup? ', h('a', { href: href('settings') }, 'Pulihkan di Pengaturan'), '.')));
       return;
     }
     const [first, ...rest] = reading;
     const today = todayLocal();
     mount(body,
-      running,
+      running, alertPart(warning),
       first ? [
         h('a', { class: 'band hero', href: href('book', { bookId: first.book.id }) }, covers.of(first.book), h('div', { class: 'stack' },
           h('p', null, first.book.authors.join(', ')), h('h2', null, first.book.title), h('p', null, leftText(first)))),

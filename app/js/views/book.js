@@ -6,24 +6,10 @@ import * as covers from '../covers.js';
 import * as quotes from '../quotes.js';
 import { STATUS_NAME, readingDates, durationText } from '../logic/format.js';
 import { currentOf, progressOf, todayLocal, formatRating } from '../logic/rules.js';
-import { logError } from '../errorlog.js';
 import { SOURCE_NAME } from './find.js';
 import { openSession, sessionRow } from './session.js';
 import { quoteItem } from './quotes.js';
 import { coverSet, edge, field, showErrors, toast } from './parts.js';
-
-const TRIED = 'lembar.coverTried';
-/** Look for a missing cover again, at most once a day per book (docs/design/07, K16). */
-function retryCover(book) {
-  if (!navigator.onLine) return;
-  let tried = {};
-  try { tried = JSON.parse(localStorage.getItem(TRIED)) || {}; } catch { /* start over */ }
-  const today = todayLocal();
-  if (tried[book.id] === today) return;
-  // Only today's attempts matter, so older ones are dropped.
-  try { localStorage.setItem(TRIED, JSON.stringify({ ...Object.fromEntries(Object.entries(tried).filter(([, d]) => d === today)), [book.id]: today })); } catch { return; }
-  covers.fetchFor(book.id).catch(err => logError(err, { where: 'cover' }));
-}
 
 const minutes = list => list.reduce((n, s) => n + (s.minutes ?? 0), 0);
 const missing = err => h('div', { class: 'pad stack' }, h('p', null, err.message), h('a', { class: 'btn', href: href('shelf') }, 'Buka rak'));
@@ -92,7 +78,7 @@ export function bookView({ bookId }) {
         h('div', { class: 'stack' },
           h('a', { class: 'btn btn-line btn-wide', href: href('editBook', { bookId }) }, 'Ubah data buku'),
           h('button', { class: 'link', type: 'button', onclick: () => remove(book.title) }, 'Hapus buku'))));
-    if (!cover) retryCover(book);
+    if (!cover) covers.retry(book);
   }
 
   const fail = err => { if (!gone) mount(body, missing(err)); };

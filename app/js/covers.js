@@ -1,7 +1,8 @@
 // Covers: the only writer of the "covers" store (docs/design/03 "Cover", 08 S5 and S9).
 import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
-import { invalid, isCoverUrl } from './logic/rules.js';
+import { invalid, isCoverUrl, todayLocal } from './logic/rules.js';
+import { logError } from './errorlog.js';
 import { notify } from './library.js';
 
 const LONGEST = 1200;             // px, longest side that is stored
@@ -49,7 +50,7 @@ export async function download(url, { signal } = {}) {
 
 const byIsbn = isbn13 => `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`;
 
-async function save(bookId, cover, origin) {
+async function save(bookId, cover, origin, quiet = false) {
   const saved = await tx(['books', 'covers'], 'readwrite', async s => {
     if (!(await req(s.books.get(bookId)))) throw new AppError(ErrorCode.BOOK_NOT_FOUND, undefined, { id: bookId });
     const old = await req(s.covers.get(bookId));
@@ -59,16 +60,49 @@ async function save(bookId, cover, origin) {
     await req(s.covers.put(next));
     return next;
   });
-  notify();
+  if (!quiet) notify();
   return saved;
 }
 
 /** Fetch and store a saved book's cover. Null when no source has one; a Google book is tried by ISBN. */
-export async function fetchFor(bookId, { signal } = {}) {
+export async function fetchFor(bookId, { signal, quiet } = {}) {
   const book = await tx(['books'], 'readonly', s => req(s.books.get(bookId)));
   if (!book) throw new AppError(ErrorCode.BOOK_NOT_FOUND, undefined, { id: bookId });
   const cover = (await download(book.coverUrl, { signal })) || (book.isbn13 && await download(byIsbn(book.isbn13), { signal }));
-  return cover ? save(bookId, cover, 'openlibrary') : null;
+  return cover ? save(bookId, cover, 'openlibrary', quiet) : null;
+}
+
+const TRIED = 'lembar.coverTried';
+const waiting = [];
+let busy = 0;
+/**
+ * Look for a missing cover again, at most once a day per book and two at a time (docs/design/07, K16).
+ * After an import this brings the Open Library covers back. `quiet`: the caller draws the result itself.
+ */
+export function retry(book, { quiet = false } = {}) {
+  if (!navigator.onLine) return Promise.resolve(null);
+  let tried = {};
+  try { tried = JSON.parse(localStorage.getItem(TRIED)) || {}; } catch { /* start over */ }
+  const today = todayLocal();
+  if (tried[book.id] === today) return Promise.resolve(null);
+  // Only today's attempts matter, so older ones are dropped.
+  try { localStorage.setItem(TRIED, JSON.stringify({ ...Object.fromEntries(Object.entries(tried).filter(([, d]) => d === today)), [book.id]: today })); } catch { return Promise.resolve(null); }
+  return new Promise(resolve => {
+    waiting.push(() => fetchFor(book.id, { quiet }).catch(err => { if (err.code !== ErrorCode.BOOK_NOT_FOUND) logError(err, { where: 'cover' }); return null; }).then(resolve));
+    next();
+  });
+}
+function next() {
+  if (busy >= 2 || !waiting.length) return;
+  busy++;
+  waiting.shift()().finally(() => { busy--; next(); });
+}
+export function forgetTries() { try { localStorage.removeItem(TRIED); } catch { /* tomorrow, then */ } }
+
+/** Decode a photo from a backup file and draw it again, so only pixels are kept (S4). */
+export async function redraw(blob) {
+  const pic = await draw(blob);
+  return { blob: await toJpeg(pic.canvas), width: pic.width, height: pic.height, color: pic.color };
 }
 
 /** Store the user's own photo. It is redrawn, which drops its metadata, GPS included (S9). */

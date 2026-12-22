@@ -3,6 +3,10 @@
 import { useDatabase, tx, req, closeDB, STORES } from '/js/store.js';
 import * as lib from '/js/library.js';
 import { todayLocal } from '/js/logic/rules.js';
+import * as backup from '/js/backup.js';
+import * as covers from '/js/covers.js';
+import * as quotes from '/js/quotes.js';
+import { summary } from '/js/logic/streak.js';
 
 export const CHECK_DB = 'lembar-uji';
 const BOOKS = 1000;
@@ -17,6 +21,13 @@ const count = store => tx([store], 'readonly', s => req(s[store].count()));
 const put = (store, value) => tx([store], 'readwrite', s => req(s[store].put(value)));
 const clear = () => tx(STORES, 'readwrite', s => Promise.all(STORES.map(n => req(s[n].clear()))));
 const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return todayLocal(d); };
+/** Everything the reader would miss, in one comparable text. */
+async function dump() {
+  const data = await tx(['books', 'readings', 'sessions', 'quotes'], 'readonly', async s => Promise.all(['books', 'readings', 'sessions', 'quotes'].map(k => req(s[k].getAll()))));
+  const sorted = v => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v);
+  return JSON.stringify(sorted(data));
+}
+const picture = (w, h, color) => new Promise(done => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, w, h); c.toBlob(done, 'image/png'); });
 const BOOK = { title: 'Buku uji', isbn13: '9780140328721', totalPages: 300 };
 
 const CHECKS = [
@@ -89,6 +100,40 @@ const CHECKS = [
     same((await tx(['lists'], 'readonly', s => req(s.lists.get('l')))).items, ['a', book.id, 'z'], 'posisi di list');
     same(await (await lib.getBook(book.id)).cover.blob.text(), 'gambar', 'cover');
   }],
+  ['Pemulihan: ekspor, kosongkan, impor, hasilnya sama', async () => {
+    const a = await lib.addBook({ ...BOOK, authors: ['Penulis'], genres: ['Fiksi'] });
+    for (const back of [2, 1, 0]) await lib.addSession(a.current.id, { to: 100 - back * 10, date: day(back), minutes: 15, note: 'catatan "kutip"\nbaris' });
+    const b = await lib.addBook({ title: '<b>Judul</b> 😀', totalPages: 200 }, { status: 'finished', finishedOn: null });
+    await lib.updateReading(b.current.id, { rating: 85, liked: true, review: 'Ulasan\npanjang', spoiler: true });
+    await quotes.add({ bookId: b.book.id, text: 'Kutipan', location: { unit: 'percent', value: 40 }, note: 'n' });
+    await covers.setPhoto(b.book.id, await picture(300, 450, '#a02040'));
+    await put('meta', { key: 'activeTimer', readingId: a.current.id });
+    const before = await dump();
+    const streak = JSON.stringify(summary(await lib.readingDays(), day(0)));
+    const file = await backup.exportAll();
+    if (/activeTimer|googleKey/.test(await file.text())) throw new Error('timer atau key ikut di file');
+    await clear(); lib.invalidate();
+    const seen = await backup.inspect(file);
+    same([seen.stored, seen.file.skipped.length, seen.replace.added], [0, 0, { books: 2, readings: 2, sessions: 3, quotes: 1, covers: 1 }], 'pratinjau');
+    await backup.importAll(seen.file, { mode: 'replace' });
+    if (await dump() !== before) throw new Error('data berbeda setelah dipulihkan');
+    same(JSON.stringify(summary(await lib.readingDays(), day(0))), streak, 'streak');
+    const photo = await covers.get(b.book.id);
+    same([photo.origin, photo.width, photo.height, photo.color.slice(0, 2), photo.blob.type], ['user', 300, 450, '#a', 'image/jpeg'], 'foto');
+    same((await backup.health()).lastBackupAt > 0, true, 'tanggal backup');
+    // Once more over the same data, both ways.
+    for (const mode of ['merge', 'replace']) { await backup.importAll(seen.file, { mode }); if (await dump() !== before) throw new Error(`berubah setelah ${mode} kedua`); }
+    await code(backup.inspect(new File(['bukan'], 'x.json')), 'IMPORT_INVALID_FILE');
+    if (await dump() !== before) throw new Error('file rusak mengubah data');
+  }],
+  ['Impor yang gagal di tengah tidak mengubah apa pun', async () => {
+    await lib.addBook(BOOK);
+    const { file } = await backup.inspect(await backup.exportAll());
+    const before = await dump();
+    file.quotes.push({ id: 'q', bookId: file.books[0].id, text: () => 1, location: null, note: '', createdAt: 1, updatedAt: 1 });      // cannot be stored
+    await code(backup.importAll(file, { mode: 'replace' }), 'STORAGE_FAILED');
+    same(await dump(), before, 'data');
+  }],
   [`Cepat dengan ${BOOKS} buku dan ${SESSIONS} sesi`, async () => {
     const now = Date.now();
     await tx(['books', 'readings', 'sessions'], 'readwrite', s => {
@@ -116,7 +161,12 @@ const CHECKS = [
     });
     if (days > 1500) throw new Error(`hari membaca terlalu lambat: ${days} ms`);
     if (open > 1500 || search > 200 || save > 300) throw new Error(`terlalu lambat: buka ${open} ms, cari ${search} ms, simpan ${save} ms`);
-    return `buka ${open} ms, cari ${search} ms, simpan ${save} ms`;
+    let file; let seen;
+    const out = await time(async () => { file = await backup.exportAll(); });
+    const look = await time(async () => { seen = await backup.inspect(file); });
+    const write = await time(() => backup.importAll(seen.file, { mode: 'replace' }));
+    same([seen.file.skipped.length, await count('books'), await count('readings'), await count('sessions')], [0, BOOKS, BOOKS, SESSIONS + 2], 'jumlah setelah dipulihkan');
+    return `buka ${open} ms, cari ${search} ms, simpan ${save} ms; ekspor ${out} ms (${Math.round(file.size / 1e5) / 10} MB), pratinjau ${look} ms, ganti semua ${write} ms`;
   }],
 ];
 

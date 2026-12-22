@@ -19,6 +19,8 @@ const MESSAGES = {
   GOOGLE_KEY_INVALID: 'Google menolak key ini. Periksa key dan pembatasannya di Google Cloud.',
   STORAGE_FAILED: 'Data tidak bisa dibuka atau disimpan. Tutup app lalu coba lagi.',
   STORAGE_FULL: 'Penyimpanan HP penuh. Kosongkan sedikit ruang lalu coba lagi.',
+  IMPORT_INVALID_FILE: 'File ini bukan backup Lembar, atau isinya rusak.',
+  IMPORT_UNSUPPORTED_VERSION: 'File ini dibuat versi Lembar yang lebih baru. Perbarui Lembar dulu, lalu coba lagi.',
   CAMERA_DENIED: 'Izin kamera ditolak. Buka izin situs di browser untuk mengaktifkannya, atau ketik ISBN.',
   CAMERA_UNAVAILABLE: 'Kamera tidak bisa dibuka. Mungkin sedang dipakai app lain. Ketik ISBN sebagai gantinya.',
   SCANNER_FAILED: 'Pembaca barcode gagal dimuat. Coba lagi, atau ketik ISBN.',

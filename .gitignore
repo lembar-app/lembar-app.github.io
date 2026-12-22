@@ -5,6 +5,7 @@ __pycache__/
 
 # Personal data must never be committed (docs/design/08-security.md S11)
 lembar-*.json
+lembar-*.txt
 local-data/
 .env
 .env.*

@@ -276,3 +276,13 @@ Rincian: [Langkah 06](../implementation/step-06-focus-timer.md).
 - `library` mendapat `allBooks()` untuk modul yang perlu data bukunya.
 
 Rincian: [Langkah 07](../implementation/step-07-review-quotes.md).
+
+## Revisi 2026-12-22: Langkah 08 implementasi
+
+- `backup.inspect(file)` mengembalikan isi file yang sudah diperiksa beserta akibat kedua cara impor. `importAll(isi, { mode, onProgress })` memakai hasil itu, sehingga file tidak dibaca dua kali.
+- `backup` mendapat `health()`, `alert()`, dan `snooze()`. Modul `share` berisi `canShare`, `share`, dan `save`.
+- `lists`, `longReviews`, dan `yearGoals` ditulis ke file, tetapi belum diimpor. `lists` dan `longReviews` dilaporkan sebagai dilewati. Aturannya dibuat bersama fiturnya.
+- Impor memberi kelonggaran satu hari pada pemeriksaan "tidak boleh di masa depan", untuk file dari zona waktu lain.
+- Tanggal selesai dan total halaman disesuaikan bila sesi gabungan dari dua perangkat melewatinya.
+
+Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).

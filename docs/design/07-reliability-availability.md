@@ -90,3 +90,10 @@ Tidak ada. Backup memakai penyimpanan milik user. [Estimasi biaya](pricing-estim
 
 - **K1:** menghapus data situs Cinescope tidak lagi menghapus data Lembar, dan sebaliknya. Menghapus seluruh data browser tetap menghapus keduanya. Peringatan soal alamat bersama di Pengaturan tidak dibuat.
 - **Kesehatan:** angka pemakaian penyimpanan hanya mencakup Lembar.
+
+## Revisi 2026-12-22: Langkah 08 implementasi
+
+- Backup langsung disimpan ke folder Download, lalu ada tombol untuk mengirimnya ke Google Drive atau app lain. Urutan ini dipilih karena browser bisa menolak membagikan file `.json`.
+- Lembar memakai alamatnya sendiri, `lembar-app.github.io`, sehingga menghapus data situs Lembar tidak menghapus data Cinescope, dan sebaliknya.
+
+Rincian: [Langkah 08](../implementation/step-08-backup-settings.md).

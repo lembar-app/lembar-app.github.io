@@ -3,7 +3,7 @@ import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
 import { installGlobalHandlers } from './errorlog.js';
 import { APP_VERSION } from '../version.js';
-import { settingsView } from './views/pages.js';
+import { settingsView } from './views/settings.js';
 import { quotesView, quoteFormView } from './views/quotes.js';
 import { reviewView } from './views/review.js';
 import { homeView } from './views/home.js';

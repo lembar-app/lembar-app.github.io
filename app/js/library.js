@@ -196,6 +196,13 @@ export async function getBook(bookId) {
   return { book, readings: readingsIn(c, bookId).sort((a, b) => b.createdAt - a.createdAt), cover: cover ?? null };
 }
 
+/** When the oldest book was added and when anything last changed, for the backup reminder. */
+export async function changeTimes() {
+  const { books, readings } = await load();
+  const added = [...books.values()].map(b => b.createdAt);
+  return { firstAt: added.length ? Math.min(...added) : null, changedAt: Math.max(0, ...[...books.values(), ...readings.values()].map(x => x.updatedAt)) };
+}
+
 /** Every book by id, for modules that join on it. Read only. */
 export async function allBooks() { return (await load()).books; }
 

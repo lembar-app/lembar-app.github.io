@@ -43,6 +43,11 @@ export function coverSet() {
     if (!books.has(el) || el.querySelector('img')) return;
     if (stored) { const u = URL.createObjectURL(stored.blob); urls.set(el, u); image(el, u); }
     else if (book.source === 'googlebooks' && book.coverUrl) image(el, book.coverUrl);      // display only, online only
+    // A cover that did not come along with a restored backup. A book added just now is still fetching its own.
+    else if (book.coverUrl && Date.now() - book.createdAt > 60_000) {
+      const found = await covers.retry(book, { quiet: true });
+      if (found && books.has(el) && !el.querySelector('img')) { const u = URL.createObjectURL(found.blob); urls.set(el, u); image(el, u); }
+    }
   }), { rootMargin: '300px' });
   return {
     of(book) { const el = h('span', { class: 'cover', 'aria-hidden': 'true' }, plainCover(book)); books.set(el, book); seen.observe(el); return el; },

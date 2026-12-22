@@ -22,8 +22,8 @@ installGlobalHandlers();
 
 const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, quotes: quotesView, settings: settingsView };
 const TABS = [
-  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
   { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote'] },
+  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month', 'monthOf'] },
   { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes', 'newQuote', 'editQuote'] },
@@ -33,7 +33,7 @@ const backBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': '
 const titleEl = h('h1');
 const gear = h('a', { class: 'icon-btn', href: href('settings'), 'aria-label': 'Pengaturan' }, icon('settings'));
 const main = h('main', { id: 'view', tabindex: '-1' });
-const tabs = TABS.map(t => h('a', { href: href(t.name), class: t.name === 'add' && 'tab-add', 'aria-label': t.label }, h('span', null, icon(t.icon)), t.name === 'add' ? null : t.label));
+const tabs = TABS.map(t => h('a', { href: href(t.name), class: t.name === 'add' && 'tab-add', 'aria-label': t.label }, h('span', null, icon(t.icon))));      // no visible text: the label is for screen readers
 
 const nav = h('nav', { class: 'tabs', 'aria-label': 'Menu utama' }, tabs);
 

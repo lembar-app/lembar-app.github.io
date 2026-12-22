@@ -74,3 +74,10 @@ Belum digambar: input progres dalam persen (F9), layar List (F22), ulasan panjan
 ## 6. Pemeriksaan prototipe
 
 Di laptop: semua layar pada mode terang dan gelap tidak ada yang melebar keluar layar; alur catat sesi, urungkan, selesai dan beri nilai, scan tiruan, isi manual, kartu ulasan (teks panjang dan spoiler), timer, kutipan, pindah bulan, pencarian, dan keadaan kosong berjalan. Belum dicoba di HP Android user.
+
+## Revisi 2026-12-22: permintaan user setelah Langkah 08
+
+- Menu bawah hanya berisi ikon. Namanya tetap dibacakan oleh pembaca layar.
+- Urutan menu menjadi Rak, Beranda, Tambah, Bulan, Kutipan. App tetap terbuka di Beranda.
+- Lingkaran tombol Tambah diperbesar dari 46 px menjadi 52 px, dan ikon menu lain dari 24 px menjadi 26 px.
+- Panah pada dropdown digambar sendiri, 18 px dari tepi kanan.

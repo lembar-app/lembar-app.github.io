@@ -11,3 +11,13 @@ export function getDraft() {
 export function keepValues(values) { if (current) { current.values = values; persist(); } }
 export function clearDraft() { current = null; try { sessionStorage.removeItem(KEY); } catch { /* nothing stored */ } }
 function persist() { try { sessionStorage.setItem(KEY, JSON.stringify(current)); } catch { /* still in memory */ } }
+
+/** Unsaved values of one form, for the same reason: a review being written must survive Android closing the browser. */
+export function formDraft(name) {
+  const key = `lembar.form.${name}`;
+  return {
+    read() { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
+    write(values) { try { sessionStorage.setItem(key, JSON.stringify(values)); } catch { /* still on screen */ } },
+    clear() { try { sessionStorage.removeItem(key); } catch { /* nothing stored */ } },
+  };
+}

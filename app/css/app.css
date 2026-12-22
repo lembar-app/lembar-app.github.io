@@ -225,3 +225,19 @@ input[type="range"]:not([type="checkbox"]) { min-height: 44px; padding: 0; borde
 .pile i:nth-child(3n) { margin-right: 4px; }
 .pile i:nth-child(4n) { margin-left: 3px; }
 .clock { font: 700 64px/1 var(--disp); font-variant-numeric: tabular-nums; }
+
+/* ---------- Rating, review, quotes ---------- */
+.score { font: 700 48px/1 var(--disp); font-variant-numeric: tabular-nums; }
+.prose { white-space: pre-line; overflow-wrap: anywhere; }
+textarea { font-weight: 400; line-height: 1.5; resize: vertical; field-sizing: content; }
+textarea.long { min-height: 160px; }
+.restored { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 4px 14px; border-radius: 14px; background: var(--band); color: var(--on-band); }
+.pick { display: grid; gap: 6px; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.place select { align-self: start; margin-top: 30px; }
+.quote { display: grid; gap: 8px; }
+.quote blockquote { margin: 0; font: 500 20px/1.35 var(--disp); white-space: pre-line; overflow-wrap: anywhere; }
+.quote .note { padding-left: 12px; border-left: 3px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; }
+.quote .from { display: flex; align-items: center; gap: 12px; }
+.quote .from > .mute { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.quote .cover { flex: none; width: 34px; }

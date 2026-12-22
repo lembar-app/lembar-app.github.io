@@ -267,3 +267,12 @@ Rincian: [Langkah 05](../implementation/step-05-sessions-home-streak.md).
 - "Lanjut membaca" mengubah `mode` timer menjadi `stopwatch`, jadi skema `activeTimer` tidak berubah.
 
 Rincian: [Langkah 06](../implementation/step-06-focus-timer.md).
+
+## Revisi 2026-12-22: Langkah 07 implementasi
+
+- Nilai dan ulasan mendapat rute sendiri, `#/putaran/<readingId>/nilai`. `#/putaran/<readingId>/ubah` hanya untuk status dan tanggal.
+- `#/kutipan/baru` ditambahkan untuk kutipan yang bukunya dipilih di form.
+- `quotes.remove()` mengembalikan `{ undo }`. Error `QUOTE_NOT_FOUND` dipakai untuk kutipan yang sudah dihapus.
+- `library` mendapat `allBooks()` untuk modul yang perlu data bukunya.
+
+Rincian: [Langkah 07](../implementation/step-07-review-quotes.md).

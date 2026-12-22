@@ -296,5 +296,12 @@ export function paginate(items, { page = 1, limit = 20 } = {}) {
   return { items: items.slice((n - 1) * limit, n * limit), page: n, limit, total: items.length, totalPages };
 }
 
+/** "8,5" or "8.5" → 85; empty → null; anything else → NaN. The range is checked by changeReading. */
+export function parseRating(text) {
+  const s = String(text ?? '').trim();
+  if (!s) return null;
+  return /^\d{1,2}([.,]\d)?$/.test(s) ? Math.round(Number(s.replace(',', '.')) * 10) : NaN;
+}
+
 /** 61 → "6,1"; null → "–". */
 export const formatRating = r => (r == null ? '–' : (r / 10).toFixed(1).replace('.', ','));

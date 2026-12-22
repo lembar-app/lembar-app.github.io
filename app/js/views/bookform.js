@@ -5,7 +5,7 @@ import * as covers from '../covers.js';
 import { getDraft, setDraft, keepValues, clearDraft } from '../drafts.js';
 import { emptyDraft } from '../logic/sources.js';
 import { splitList, numberOrNull } from '../logic/format.js';
-import { go, href } from '../router.js';
+import { go, href, leave } from '../router.js';
 import { logError } from '../errorlog.js';
 import { finder, draftPicture, SOURCE_NAME } from './find.js';
 import { picture, field, showErrors, toast } from './parts.js';
@@ -142,7 +142,7 @@ export function manualView() {
   };
 }
 
-export function editBookView({ bookId }) {
+export function editBookView({ bookId }, { opener } = {}) {
   const body = h('div', { class: 'pad stack' });
   let photo = null;
   let stored = null;
@@ -160,7 +160,7 @@ export function editBookView({ bookId }) {
         await lib.updateBook(bookId, fields.read(form));
         if (photo.file) await saveCover(bookId, photo.file);
         toast('Perubahan tersimpan');
-        history.back();
+        leave('book', { bookId }, opener);
       } catch (err) {
         showErrors(form, err, general);
         duplicateNote(general, err);

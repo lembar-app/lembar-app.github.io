@@ -9,7 +9,8 @@ import {
 
 export const UNDO_WINDOW_MS = 6000;      // the UI offers undo for 5 s
 
-let days = null;       // Promise<Set<date>> with a session, rebuilt after a change
+let days = null;       // Promise<Map<date, number of sessions>>; reading it takes 0.3 s for ten years of sessions,
+let dayCounts = null;  // so once read (`dayCounts`) it is adjusted instead of read again
 let cache = null;      // Promise<{ books: Map, readings: Map }>
 const listeners = new Set();
 
@@ -22,13 +23,21 @@ function load() {
 }
 
 /** Forget the in-memory copy (after an import or another database). */
-export function invalidate() { cache = null; emit(); }
+export function invalidate() { cache = null; forgetDays(); emit(); }
 
 /** Subscribe to data changes. Returns an unsubscribe function. */
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 /** Tell views that something they show changed; also used by the covers module. */
 export function notify() { emit(); }
-function emit() { days = null; for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
+function emit() { for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
+
+function forgetDays() { days = null; dayCounts = null; }
+/** One session moved from one date to another; null when it was added or deleted. */
+function moveDay(before, after) {
+  if (!dayCounts) { forgetDays(); return; }      // not read yet, or being read right now
+  if (before) dayCounts.get(before) > 1 ? dayCounts.set(before, dayCounts.get(before) - 1) : dayCounts.delete(before);
+  if (after) dayCounts.set(after, (dayCounts.get(after) ?? 0) + 1);
+}
 
 const notFound = (code, id) => new AppError(code, undefined, { id });
 const newId = () => crypto.randomUUID();
@@ -132,6 +141,7 @@ export async function removeBook(bookId) {
   });
   c.books.delete(bookId);
   for (const p of gone.parts) c.readings.delete(p.reading.id);
+  forgetDays();
   emit();
 
   const undo = async () => {
@@ -149,6 +159,7 @@ export async function removeBook(bookId) {
     const now = await load();
     now.books.set(bookId, gone.book);
     for (const p of gone.parts) now.readings.set(p.reading.id, p.reading);
+    forgetDays();
     emit();
   };
   const counts = {
@@ -184,6 +195,9 @@ export async function getBook(bookId) {
   const cover = await tx(['covers'], 'readonly', s => req(s.covers.get(bookId)));
   return { book, readings: readingsIn(c, bookId).sort((a, b) => b.createdAt - a.createdAt), cover: cover ?? null };
 }
+
+/** Every book by id, for modules that join on it. Read only. */
+export async function allBooks() { return (await load()).books; }
 
 export async function findByIsbn(isbn13) {
   return [...(await load()).books.values()].find(b => isbn13 && b.isbn13 === isbn13) ?? null;
@@ -265,6 +279,7 @@ export async function removeReading(readingId) {
     return takeReading(s, reading);
   });
   c.readings.delete(readingId);
+  forgetDays();
   emit();
   const undo = async () => {
     await tx([...stores, 'books'], 'readwrite', async s => {
@@ -273,6 +288,7 @@ export async function removeReading(readingId) {
       await putBack(s, gone);
     });
     (await load()).readings.set(readingId, gone.reading);
+    forgetDays();
     emit();
   };
   return { undo, expiresAt: expiry() };
@@ -292,16 +308,19 @@ async function writeSession(findReadingId, change, endTimer = false) {
     if (timer) await req(s.meta.delete('activeTimer'));
     const readingId = await findReadingId(s, timer);
     const reading = await need(s.readings, readingId, ErrorCode.READING_NOT_FOUND);
-    const { session, op, unit } = change(await sessionsOf(s.sessions, readingId), reading);
+    const old = await sessionsOf(s.sessions, readingId);
+    const { session, op, unit } = change(old, reading);
+    const day = [old.find(x => x.id === session.id)?.date ?? null, op === 'delete' ? null : session.date];
     await req(op === 'delete' ? s.sessions.delete(session.id) : s.sessions[op](session));
     const sessions = await sessionsOf(s.sessions, readingId);
     // The latest session decides the unit of the next one (R6).
     const next = applySessions(unit && sessions.at(-1).id === session.id ? { ...reading, unit } : reading, sessions);
     next.updatedAt = Date.now();
     await req(s.readings.put(next));
-    return { session, reading: next, timer };
+    return { session, reading: next, timer, day };
   });
   c.readings.set(saved.reading.id, saved.reading);
+  moveDay(...saved.day);
   emit();
   return { ...saved, reachedEnd: atEnd(saved.reading) && isActive(saved.reading) };
 }
@@ -332,15 +351,18 @@ export async function removeSession(sessionId) {
   return { reading, undo, expiresAt: expiry() };
 }
 
-/** Every date with at least one session (Q10). Only the index keys are read. */
-export function readingDays() {
-  days ||= tx(['sessions'], 'readonly', s => new Promise((resolve, reject) => {
-    const found = new Set();
-    const r = s.sessions.index('byDate').openKeyCursor(null, 'nextunique');
-    r.onerror = () => reject(r.error);
-    r.onsuccess = () => { const c = r.result; if (c) { found.add(c.key); c.continue(); } else resolve(found); };
-  })).catch(err => { days = null; throw err; });
-  return days;
+/** Every date with at least one session (Q10), as a new Set. */
+export async function readingDays() {
+  if (!days) {
+    const reading = days = tx(['sessions'], 'readonly', s => req(s.sessions.getAll())).then(list => {
+      const counts = new Map();
+      for (const { date } of list) counts.set(date, (counts.get(date) ?? 0) + 1);
+      if (days === reading) dayCounts = counts;
+      return counts;
+    });
+    reading.catch(() => { if (days === reading) forgetDays(); });
+  }
+  return new Set((await days).keys());
 }
 
 /** Sessions between two dates with their book and page count (R7), oldest first. */

@@ -103,6 +103,18 @@ const CHECKS = [
     const open = await time(() => lib.listReading());
     const search = await time(async () => same((await lib.listBooks({ filter: { q: 'nomor 777' } })).total, 1, 'cari'));
     const save = await time(() => lib.addSession('r5', { to: 250 }));
+    await lib.readingDays();
+    const days = await time(async () => {
+      const { session } = await lib.addSession('r5', { to: 251, date: '2001-01-05', from: 1 });
+      if (!(await lib.readingDays()).has('2001-01-05')) throw new Error('hari baru tidak tercatat');
+      await lib.updateSession(session.id, { date: '2001-01-06' });
+      await (await lib.removeSession(session.id)).undo();
+      const kept = [...await lib.readingDays()].sort();
+      lib.invalidate();
+      same(kept, [...await lib.readingDays()].sort(), 'hari membaca');
+      same([kept.includes('2001-01-05'), kept.includes('2001-01-06')], [false, true], 'hari pindah');
+    });
+    if (days > 1500) throw new Error(`hari membaca terlalu lambat: ${days} ms`);
     if (open > 1500 || search > 200 || save > 300) throw new Error(`terlalu lambat: buka ${open} ms, cari ${search} ms, simpan ${save} ms`);
     return `buka ${open} ms, cari ${search} ms, simpan ${save} ms`;
   }],

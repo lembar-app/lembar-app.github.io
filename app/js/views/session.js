@@ -2,6 +2,7 @@
 import { h } from '../dom.js';
 import * as lib from '../library.js';
 import * as timer from '../timer.js';
+import { go } from '../router.js';
 import { convert, defaultFrom, todayLocal, PAGES_MAX } from '../logic/rules.js';
 import { dateText, sessionRange, durationText, numberOrNull } from '../logic/format.js';
 import { logError } from '../errorlog.js';
@@ -20,15 +21,23 @@ export function sessionRow(session, { totalPages, title = null }) {
 
 /** Offer to finish the book after its last page. Never done silently. */
 function offerFinish(book, reading) {
-  sheet('Tandai selesai?', close => h('div', { class: 'stack' },
-    h('h2', null, 'Halaman terakhir. Tandai selesai?'),
-    h('p', null, book.title),
-    h('button', { class: 'btn btn-wide', type: 'button', onclick: async () => {
+  sheet('Tandai selesai?', close => {
+    // The book was finished on the day of its last session, which need not be today.
+    const finish = async rate => {
       close();
-      // The book was finished on the day of its last session, which need not be today.
-      try { await lib.updateReading(reading.id, { status: 'finished', finishedOn: reading.lastSessionOn }); toast('Ditandai selesai'); } catch (err) { toast(err.message); }
-    } }, 'Selesai'),
-    h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: close }, 'Belum dulu')));
+      try {
+        await lib.updateReading(reading.id, { status: 'finished', finishedOn: reading.lastSessionOn });
+        toast('Ditandai selesai');
+        if (rate) go('review', { readingId: reading.id });
+      } catch (err) { toast(err.message); }
+    };
+    return h('div', { class: 'stack' },
+      h('h2', { tabindex: '-1', autofocus: true }, 'Halaman terakhir. Tandai selesai?'),
+      h('p', null, book.title),
+      h('button', { class: 'btn btn-wide', type: 'button', onclick: () => finish(true) }, 'Selesai, beri nilai'),
+      h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => finish(false) }, 'Selesai saja'),
+      h('button', { class: 'link', type: 'button', onclick: close }, 'Belum dulu'));
+  });
 }
 
 /**

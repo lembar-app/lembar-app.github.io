@@ -1,13 +1,15 @@
 // #/buku/<id>: one book. #/putaran/<id>/ubah: status and dates of one reading.
 import { h, mount } from '../dom.js';
-import { go, href } from '../router.js';
+import { go, href, leave } from '../router.js';
 import * as lib from '../library.js';
 import * as covers from '../covers.js';
+import * as quotes from '../quotes.js';
 import { STATUS_NAME, readingDates, durationText } from '../logic/format.js';
-import { currentOf, progressOf, todayLocal } from '../logic/rules.js';
+import { currentOf, progressOf, todayLocal, formatRating } from '../logic/rules.js';
 import { logError } from '../errorlog.js';
 import { SOURCE_NAME } from './find.js';
 import { openSession, sessionRow } from './session.js';
+import { quoteItem } from './quotes.js';
 import { coverSet, edge, field, showErrors, toast } from './parts.js';
 
 const TRIED = 'lembar.coverTried';
@@ -32,6 +34,7 @@ export function bookView({ bookId }) {
   let gone = false;
   let deleted = false;
   let all = false;       // whether every session is listed
+  let allQuotes = false;
 
   async function change(readingId, patch, done) {
     try { await lib.updateReading(readingId, patch); toast(done); } catch (err) { toast(Object.values(err.details?.fields ?? {})[0] ?? err.message); }
@@ -50,7 +53,8 @@ export function bookView({ bookId }) {
     if (deleted) return;
     const { book, readings, cover } = await lib.getBook(bookId);
     const r = currentOf(readings);
-    const sessions = await lib.listSessions(r.id);
+    const [sessions, saved] = await Promise.all([lib.listSessions(r.id), quotes.list({ bookId, limit: Infinity })]);
+    const rated = r.rating !== null || r.liked || Boolean(r.review);
     if (gone || deleted) return;
     set.clear();
     const editReading = href('editReading', { readingId: r.id });
@@ -71,6 +75,15 @@ export function bookView({ bookId }) {
           r.status === 'reading' && h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => change(r.id, { status: 'finished' }, 'Ditandai selesai') }, 'Tandai selesai'),
           h('a', { class: 'link', href: editReading }, 'Ubah status dan tanggal')),
         r.status !== 'want' && h('section', { class: 'stack' },
+          h('div', { class: 'head' }, h('h2', null, 'Penilaian'), rated && h('a', { class: 'link', href: href('review', { readingId: r.id }) }, 'Ubah')),
+          (r.rating !== null || r.liked || r.spoiler) && h('p', { class: 'facts' }, r.rating !== null && h('span', { class: 'score' }, formatRating(r.rating)), r.liked && h('span', { class: 'tag' }, 'Disukai'), r.spoiler && h('span', { class: 'tag' }, 'Ada spoiler')),
+          r.review && h('p', { class: 'prose' }, r.review),
+          !rated && h('a', { class: ['btn', 'btn-wide', r.status === 'reading' && 'btn-line'], href: href('review', { readingId: r.id }) }, 'Beri nilai dan ulasan')),
+        h('section', { class: 'stack' },
+          h('div', { class: 'head' }, h('h2', null, 'Kutipan'), h('a', { class: 'link', href: href('bookQuote', { bookId }) }, 'Tambah')),
+          saved.total ? (allQuotes ? saved.items : saved.items.slice(0, 3)).map(({ quote }) => quoteItem(quote)) : h('p', { class: 'mute' }, 'Belum ada kutipan dari buku ini.'),
+          !allQuotes && saved.total > 3 && h('button', { class: 'link', type: 'button', onclick: () => { allQuotes = true; draw(); } }, `Lihat semua ${saved.total} kutipan`)),
+        r.status !== 'want' && h('section', { class: 'stack' },
           h('div', { class: 'head' }, h('h2', null, 'Sesi baca'), !['want', 'reading'].includes(r.status) && h('button', { class: 'link', type: 'button', onclick: () => openSession(r.id) }, 'Tambah')),
           sessions.length ? h('p', { class: 'mute' }, [`${sessions.length} sesi`, minutes(sessions) && durationText(minutes(sessions))].filter(Boolean).join(', ')) : h('p', { class: 'mute' }, 'Belum ada sesi yang dicatat.'),
           h('div', { class: 'rows' }, (all ? sessions : sessions.slice(0, 6)).map(s => sessionRow(s, { totalPages: r.totalPages }))),
@@ -88,7 +101,7 @@ export function bookView({ bookId }) {
   return { title: 'Detail buku', back: true, body, dispose() { gone = true; off(); set.dispose(); } };
 }
 
-export function editReadingView({ readingId }) {
+export function editReadingView({ readingId }, { opener } = {}) {
   const body = h('div', { class: 'pad stack' });
   lib.getReading(readingId).then(({ reading, book }) => {
     const today = todayLocal();
@@ -114,7 +127,7 @@ export function editReadingView({ readingId }) {
       try {
         await lib.updateReading(readingId, { status: status(), startedOn: startInput.value || null, finishedOn: endInput.value || null });
         toast('Perubahan tersimpan');
-        go('book', { bookId: book.id }, { replace: true });
+        leave('book', { bookId: book.id }, opener);
       } catch (err) { showErrors(form, err, general); button.disabled = false; }
     } },
     h('fieldset', { class: 'choices' }, h('legend', null, 'Status'), Object.entries(STATUS_NAME).map(([value, name]) => h('label', null, h('input', { type: 'radio', name: 'status', value, checked: value === reading.status, onchange: () => adapt(true) }), h('span', null, name)))),

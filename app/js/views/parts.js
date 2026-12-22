@@ -87,6 +87,11 @@ export function toast(text, undo) {
   hide = setTimeout(close, undo ? 5000 : 3000);
 }
 
+/** Says that unsaved input came back, and lets the reader drop it. */
+export function restored(discard) {
+  return h('p', { class: 'restored', role: 'status' }, 'Isian yang belum disimpan dikembalikan.', h('button', { class: 'link', type: 'button', onclick: discard }, 'Buang'));
+}
+
 /** One labelled input with room for its own message. */
 export function field(name, label, attrs = {}, { hint, tag = 'input' } = {}) {
   const input = h(tag, { id: `f-${name}`, name, 'aria-describedby': `m-${name}`, autocomplete: 'off', ...attrs });

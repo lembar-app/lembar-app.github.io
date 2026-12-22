@@ -3,7 +3,9 @@ import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
 import { installGlobalHandlers } from './errorlog.js';
 import { APP_VERSION } from '../version.js';
-import { quotesView, settingsView } from './views/pages.js';
+import { settingsView } from './views/pages.js';
+import { quotesView, quoteFormView } from './views/quotes.js';
+import { reviewView } from './views/review.js';
 import { homeView } from './views/home.js';
 import { focusView, focusSetupView } from './views/focus.js';
 import { watchAlarm } from './timer.js';
@@ -18,13 +20,13 @@ import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, quotes: quotesView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, focus: focusView, focusSetup: focusSetupView, month: monthView, monthOf: monthView, quotes: quotesView, settings: settingsView };
 const TABS = [
   { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
-  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading'] },
+  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month', 'monthOf'] },
-  { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes'] },
+  { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes', 'newQuote', 'editQuote'] },
 ];
 
 const backBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Kembali', onclick: () => (history.length > 1 ? history.back() : (location.hash = href('home'))) }, icon('back'));
@@ -45,7 +47,10 @@ let current = null;
 let from = null;
 startRouter(route => {
   current?.dispose?.();        // views that hold something (camera, timers) let go of it here
-  current = VIEWS[route.name](route.params, { from });
+  // `from` is the page just left, also on Back. `opener` is the page this one was opened from; it is kept in the
+  // history entry, so it is still known after Android reloads the page.
+  if (!history.state) history.replaceState({ opener: from }, '');
+  current = VIEWS[route.name](route.params, { from, opener: history.state.opener });
   from = route.name;
   titleEl.textContent = current.title;
   document.title = route.name === 'home' ? 'Lembar' : `${current.title} · Lembar`;

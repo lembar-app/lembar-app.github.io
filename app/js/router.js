@@ -9,11 +9,15 @@ const ROUTES = {
   book: '#/buku/:bookId',
   editBook: '#/buku/:bookId/ubah',
   editReading: '#/putaran/:readingId/ubah',
+  review: '#/putaran/:readingId/nilai',
+  bookQuote: '#/buku/:bookId/kutipan/baru',
   focus: '#/fokus',
   focusSetup: '#/fokus/:readingId',
   month: '#/bulan',
   monthOf: '#/bulan/:month',
   quotes: '#/kutipan',
+  newQuote: '#/kutipan/baru',
+  editQuote: '#/kutipan/:quoteId/ubah',
   settings: '#/pengaturan',
 };
 const ID = /^[\w-]{1,64}$/;
@@ -41,6 +45,11 @@ export function href(name, params = {}) {
 /** Go to a page. `replace` leaves the current page out of the history, so Back does not return to it. */
 export function go(name, params, { replace = false } = {}) {
   replace ? location.replace(href(name, params)) : location.assign(href(name, params));
+}
+
+/** Leave a finished form. Going back, when it was opened from that page, keeps the page out of the history twice. */
+export function leave(name, params, opener) {
+  opener === name ? history.back() : go(name, params, { replace: true });
 }
 
 export function startRouter(onRoute) {

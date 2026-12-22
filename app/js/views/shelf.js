@@ -7,9 +7,11 @@ import { formatRating } from '../logic/rules.js';
 import { coverSet, edge } from './parts.js';
 
 const PAGE = 60;      // B4
-const SORT_NAME = { recent: 'Terakhir diubah', finished: 'Tanggal selesai', title: 'Judul', author: 'Penulis' };
+const SORT_NAME = { recent: 'Terakhir diubah', finished: 'Tanggal selesai', title: 'Judul', author: 'Penulis', rating: 'Nilai tertinggi' };
+const RATED = { 90: '9,0 ke atas', 80: '8,0 ke atas', 70: '7,0 ke atas', 60: '6,0 ke atas', low: 'Di bawah 6,0', liked: 'Disukai' };
+const ratedFilter = k => (k === 'low' ? { ratingMax: 59 } : k === 'liked' ? { liked: true } : k ? { ratingMin: Number(k) } : {});
 // What the shelf shows, kept while the app is open so that Back returns to the same place.
-let state = { q: '', status: '', genre: '', year: '', sort: '', pages: 1, scroll: 0 };
+let state = { q: '', status: '', genre: '', year: '', rated: '', sort: '', pages: 1, scroll: 0 };
 
 const caption = ({ current, progress }) => (current.rating ? formatRating(current.rating)
   : current.status === 'reading' ? (progress === null ? `Halaman ${current.position}` : `${Math.floor(progress * 100)}%`) : STATUS_NAME[current.status]);
@@ -27,7 +29,7 @@ export function shelfView(_, { from } = {}) {
 
   const set = change => { state = { ...state, pages: 1, ...change }; draw(); };
   const search = h('input', { type: 'search', placeholder: 'Cari judul atau penulis', 'aria-label': 'Cari judul atau penulis', value: state.q, autocomplete: 'off', oninput: () => set({ q: search.value }) });
-  const page = h('div', { class: 'pad stack' }, search, chips, h('details', { open: Boolean(state.genre || state.year || state.sort) }, moreName, more), grid);
+  const page = h('div', { class: 'pad stack' }, search, chips, h('details', { open: Boolean(state.genre || state.year || state.rated || state.sort) }, moreName, more), grid);
   const select = (name, label, options) => h('label', null, label, h('select', { onchange: ev => set({ [name]: ev.target.value }) }, options.map(([v, text]) => h('option', { value: v, selected: v === state[name] }, text))));
 
   const tile = v => h('a', { href: href('book', { bookId: v.book.id }) }, covers.of(v.book),
@@ -45,17 +47,18 @@ export function shelfView(_, { from } = {}) {
     if (state.genre && !genres.includes(state.genre)) state.genre = '';
     if (state.year && !years.includes(state.year)) state.year = '';
     const sort = state.sort || (state.status === 'finished' ? 'finished' : 'recent');
-    const list = await lib.listBooks({ limit: PAGE * state.pages, sort, filter: { q: state.q, status: state.status, genre: state.genre, year: state.year } });
+    const list = await lib.listBooks({ limit: PAGE * state.pages, sort, filter: { q: state.q, status: state.status, genre: state.genre, year: state.year, ...ratedFilter(state.rated) } });
     if (gone || mine !== run) return;
 
     if (!page.isConnected) mount(body, page);
     mount(chips, [['', `Semua ${counts.all}`], ...Object.entries(STATUS_NAME).map(([k, name]) => [k, `${name} ${counts[k]}`])]
       .map(([k, text]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.status === k), onclick: () => set({ status: k }) }, text)));
-    const active = [state.genre, state.year, state.sort && SORT_NAME[state.sort]].filter(Boolean);
+    const active = [state.genre, state.year, RATED[state.rated], state.sort && SORT_NAME[state.sort]].filter(Boolean);
     mount(moreName, active.length ? `Saring dan urutkan: ${active.join(', ')}` : 'Saring dan urutkan');
     if (!more.contains(document.activeElement)) {
       mount(more, select('sort', 'Urutan', [['', 'Otomatis'], ...Object.entries(SORT_NAME)]),
         select('year', 'Tahun selesai', [['', 'Semua'], ...years.map(y => [y, y])]),
+        select('rated', 'Penilaian', [['', 'Semua'], ...['90', '80', '70', '60', 'low', 'liked'].map(k => [k, RATED[k]])]),
         select('genre', 'Genre', [['', 'Semua'], ...genres.map(g => [g, g])]));
     }
 

@@ -41,4 +41,12 @@ Langkah terakhir untuk versi 1.1 (F30, F31).
 
 ## Rilis
 
-Versi 1.1.0 dikirim ke GitHub setelah user setuju. Pipeline yang sama dengan 1.0 menjalankan tes sebelum menerbitkannya.
+User menyetujui penerbitan pada 2026-12-22. Versi 1.1.0 (`ee07341`) lulus pipeline GitHub dan terbit di `https://lembar-app.github.io/`.
+
+Diperiksa di alamat asli dengan Brave laptop:
+
+- Pembaruan sungguhan dari 1.0.0 ke 1.1.0 berjalan, dan buku serta sesinya tetap ada.
+- App terbuka tanpa internet, dan kartu bulan bisa dibuat dalam keadaan itu.
+- Timer tidak ada lagi, dan folder `docs/` tidak ikut terbit.
+
+Menunggu konfirmasi user dari HP.

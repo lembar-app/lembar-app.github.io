@@ -53,5 +53,5 @@ export function monthView({ month } = {}) {
   const fail = err => { if (!gone) mount(body, h('p', null, err.message)); };
   draw().catch(fail);
   const off = lib.onChange(() => draw().catch(fail));
-  return { title: 'Bulan', body, dispose() { gone = true; off(); } };
+  return { title: 'Jejak Baca', body, dispose() { gone = true; off(); } };
 }

@@ -25,7 +25,7 @@ const TABS = [
   { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote'] },
   { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings', 'focus', 'focusSetup'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
-  { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month', 'monthOf'] },
+  { name: 'month', label: 'Jejak Baca', icon: 'calendar', match: ['month', 'monthOf'] },
   { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes', 'newQuote', 'editQuote'] },
 ];
 

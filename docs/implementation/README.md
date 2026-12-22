@@ -4,13 +4,13 @@ Status: BERJALAN
 
 Desain acuan: `docs/design/01`–`12` (semua disetujui 2026-12-22). Setiap langkah bisa diuji sendiri, diawali bagian yang paling belum terbukti: scan barcode di HP.
 
-Lingkungan uji user: **Windows, PowerShell**, dan **HP Android dengan Chrome**. Node.js hanya dipakai untuk tes dan server lokal.
+Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di keduanya adalah **Brave**. Node.js hanya dipakai untuk tes dan server lokal.
 
 ## Tabel tracking
 
 | Langkah | Judul | Cakupan | Status | Dikonfirmasi user | Log |
 |---|---|---|---|---|---|
-| 01 | [Fondasi dan scan barcode](step-01-foundation-scan.md) | Git, kerangka app, tema Jurnal, navigasi, validasi ISBN, kamera dan pembaca barcode (F1 sebagian) | Menunggu konfirmasi | – | – |
+| 01 | [Fondasi dan scan barcode](step-01-foundation-scan.md) | Git, kerangka app, tema Jurnal, navigasi, validasi ISBN, kamera dan pembaca barcode (F1 sebagian) | Selesai | 2026-12-22 | [Log](logs/step-01-foundation-scan-log.md) |
 | 02 | Lapisan data | IndexedDB skema v1, modul `library`, aturan R1–R21, progres, urungkan hapus | Belum | – | – |
 | 03 | Sumber buku | Open Library, Google Books opsional, cover; perbandingan dengan ≥20 ISBN milik user (F2, F3) | Belum | – | – |
 | 04 | Tambah, Rak, dan Detail | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Belum | – | – |

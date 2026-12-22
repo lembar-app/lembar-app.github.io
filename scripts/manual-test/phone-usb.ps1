@@ -1,16 +1,17 @@
-# Menyambungkan HP Android ke server lokal Lembar lewat USB, lalu membuka app di Chrome HP (PowerShell 5.1+).
-# Pengganti port forwarding chrome://inspect. Jalankan setelah server lokal hidup (mis. step-01.ps1).
+# Menyambungkan HP Android ke server lokal Lembar lewat USB, lalu membuka app di Brave HP (PowerShell 5.1+).
+# Jalankan setelah server lokal hidup (mis. step-02.ps1).
 # Penerusan port hilang sendiri saat kabel dicabut.
 
 $Port = 5174                      # port server lokal
 $Adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$Browser = 'com.brave.browser'    # browser di HP
 $WaitSeconds = 60                 # lama menunggu izin di HP
 
 function Stop-WithMessage($text) { Write-Host "GAGAL: $text" -ForegroundColor Red; exit 1 }
 
 if (-not (Test-Path -LiteralPath $Adb)) { Stop-WithMessage "adb tidak ditemukan di $Adb" }
 if (-not (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
-  Stop-WithMessage "server lokal belum hidup. Jalankan step-01.ps1 di jendela lain dan biarkan terbuka."
+  Stop-WithMessage "server lokal belum hidup. Jalankan skrip uji langkah ini di jendela lain dan biarkan terbuka."
 }
 Write-Host "Server lokal  LULUS" -ForegroundColor Green
 
@@ -36,5 +37,5 @@ Write-Host "Izin HP       LULUS" -ForegroundColor Green
 if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'penerusan port ditolak.' }
 Write-Host "Penerusan     LULUS" -ForegroundColor Green
 
-& $Adb shell am start -a android.intent.action.VIEW -d "http://localhost:$Port/" -p com.android.chrome | Out-Null
-Write-Host "`nLembar dibuka di Chrome HP. Bila tidak muncul, buka http://localhost:$Port sendiri." -ForegroundColor Yellow
+& $Adb shell am start -a android.intent.action.VIEW -d "http://localhost:$Port/" -p $Browser | Out-Null
+Write-Host "`nLembar dibuka di Brave HP. Bila tidak muncul, buka http://localhost:$Port sendiri." -ForegroundColor Yellow

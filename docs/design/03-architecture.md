@@ -147,3 +147,9 @@ Bila Wake Lock tidak tersedia atau ditolak (mis. mode hemat baterai), timer teta
 Lembar diterbitkan dari **organisasi GitHub gratis** milik user, dengan alamat `https://<organisasi>.github.io/`. Browser memperlakukan setiap nama di bawah `github.io` sebagai situs berbeda (`github.io` tercantum di Public Suffix List, dicek 2026-12-22), sehingga data, kuota, dan izin kamera terpisah penuh dari Cinescope.
 
 Dokumen ini semula menyebut pemisahan butuh akun hosting baru dan alur rilis berbeda. Itu keliru: organisasi memakai akun dan alur rilis yang sama. Awalan `lembar` pada nama database, preferensi, dan cache tetap dipakai.
+
+## Revisi 2026-12-22: browser user adalah Brave
+
+User memakai Brave di laptop dan HP, bukan Chrome. Arsitekturnya tetap, karena Brave memakai mesin yang sama. Yang perlu diuji di Brave secara khusus adalah fitur yang disentuh perlindungan privasinya: pembacaan canvas (pembaca barcode cadangan, kartu Story), ketahanan data, dan pemasangan app.
+
+Rincian: [log Langkah 01](../implementation/logs/step-01-foundation-scan-log.md).

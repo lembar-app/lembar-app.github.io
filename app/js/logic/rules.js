@@ -92,7 +92,7 @@ export function validateBook(input, { partial = false, today = todayLocal() } = 
   }
   if (wants('totalPages')) {
     out.totalPages = src.totalPages ?? null;
-    if (out.totalPages !== null && !intIn(out.totalPages, 1, PAGES_MAX)) bad.totalPages = `harus kosong atau 1–${PAGES_MAX}`;
+    if (out.totalPages !== null && !intIn(out.totalPages, 1, PAGES_MAX)) bad.totalPages = 'harus angka 1–50.000, atau kosong';
   }
   if (wants('source')) {
     out.source = src.source ?? 'manual';
@@ -222,7 +222,7 @@ export function changeReading(current, patch, sessions = [], { today = todayLoca
   }
 
   const reached = Math.max(0, ...sessions.filter(s => s.unit === 'page').map(s => s.to));
-  if (next.totalPages !== null && !intIn(next.totalPages, 1, PAGES_MAX)) bad.totalPages = `harus kosong atau 1–${PAGES_MAX}`;
+  if (next.totalPages !== null && !intIn(next.totalPages, 1, PAGES_MAX)) bad.totalPages = 'harus angka 1–50.000, atau kosong';
   else if (next.totalPages !== null && next.totalPages < reached) bad.totalPages = `sudah ada sesi sampai halaman ${reached}`;
 
   if (next.rating !== null && !intIn(next.rating, RATING_MIN, RATING_MAX)) bad.rating = 'harus kosong atau 1,0–10,0';
@@ -266,6 +266,8 @@ const SORTS = {
   recent: (a, b) => b.activity - a.activity,
   title: (a, b) => alpha.compare(a.book.title, b.book.title),
   author: (a, b) => alpha.compare(a.book.authors[0] || '\uffff', b.book.authors[0] || '\uffff') || SORTS.title(a, b),
+  // Unknown finish dates go last.
+  finished: (a, b) => (b.current.finishedOn ?? '').localeCompare(a.current.finishedOn ?? '') || SORTS.recent(a, b),
   rating: (a, b) => (b.current.rating ?? 0) - (a.current.rating ?? 0) || SORTS.recent(a, b),
 };
 
@@ -293,3 +295,6 @@ export function paginate(items, { page = 1, limit = 20 } = {}) {
   const n = Math.min(Math.max(1, page), totalPages);
   return { items: items.slice((n - 1) * limit, n * limit), page: n, limit, total: items.length, totalPages };
 }
+
+/** 61 → "6,1"; null → "–". */
+export const formatRating = r => (r == null ? '–' : (r / 10).toFixed(1).replace('.', ','));

@@ -1,0 +1,116 @@
+// #/buku/<id>: one book. #/putaran/<id>/ubah: status and dates of one reading.
+import { h, mount } from '../dom.js';
+import { go, href } from '../router.js';
+import * as lib from '../library.js';
+import * as covers from '../covers.js';
+import { STATUS_NAME, readingDates } from '../logic/format.js';
+import { currentOf, progressOf, todayLocal } from '../logic/rules.js';
+import { logError } from '../errorlog.js';
+import { SOURCE_NAME } from './find.js';
+import { coverSet, edge, field, showErrors, toast } from './parts.js';
+
+const TRIED = 'lembar.coverTried';
+/** Look for a missing cover again, at most once a day per book (docs/design/07, K16). */
+function retryCover(book) {
+  if (!navigator.onLine) return;
+  let tried = {};
+  try { tried = JSON.parse(localStorage.getItem(TRIED)) || {}; } catch { /* start over */ }
+  const today = todayLocal();
+  if (tried[book.id] === today) return;
+  // Only today's attempts matter, so older ones are dropped.
+  try { localStorage.setItem(TRIED, JSON.stringify({ ...Object.fromEntries(Object.entries(tried).filter(([, d]) => d === today)), [book.id]: today })); } catch { return; }
+  covers.fetchFor(book.id).catch(err => logError(err, { where: 'cover' }));
+}
+
+const missing = err => h('div', { class: 'pad stack' }, h('p', null, err.message), h('a', { class: 'btn', href: href('shelf') }, 'Buka rak'));
+
+export function bookView({ bookId }) {
+  const set = coverSet();
+  const body = h('div');
+  let gone = false;
+  let deleted = false;
+
+  async function change(readingId, patch, done) {
+    try { await lib.updateReading(readingId, patch); toast(done); } catch (err) { toast(Object.values(err.details?.fields ?? {})[0] ?? err.message); }
+  }
+  async function remove(title) {
+    deleted = true;
+    try {
+      const { undo, counts } = await lib.removeBook(bookId);
+      const also = [[counts.sessions, 'sesi'], [counts.quotes, 'kutipan']].filter(([n]) => n).map(([n, what]) => `${n} ${what}`).join(' dan ');
+      go('shelf', {}, { replace: true });
+      toast(`“${title.length > 40 ? `${title.slice(0, 40)}…` : title}” dihapus${also ? `, bersama ${also}` : ''}`, undo);
+    } catch (err) { deleted = false; toast(err.message); }
+  }
+
+  async function draw() {
+    if (deleted) return;
+    const { book, readings, cover } = await lib.getBook(bookId);
+    if (gone) return;
+    const r = currentOf(readings);
+    set.clear();
+    const editReading = href('editReading', { readingId: r.id });
+    const facts = [['Penerbit', book.publisher], ['Tahun terbit', book.year], ['ISBN', book.isbn13], ['Sumber data', SOURCE_NAME[book.source]]].filter(([, v]) => v);
+    const progress = progressOf(r);
+    const where = r.status === 'finished' ? null : r.position === 0 ? null : r.unit === 'percent' ? `${r.position}%` : r.totalPages ? `Halaman ${r.position} dari ${r.totalPages}` : `Halaman ${r.position}`;
+    mount(body,
+      h('div', { class: 'band' }, set.of(book), h('div', { class: 'stack' },
+        h('p', null, book.authors.join(', ') || 'Penulis belum diisi'), h('h2', null, book.title), book.subtitle && h('p', null, book.subtitle),
+        h('p', null, [book.genres.join(', '), book.totalPages && `${book.totalPages} halaman`].filter(Boolean).join(', ')))),
+      edge(progress, { pages: book.totalPages ?? 200, ribbon: r.status !== 'want' && r.status !== 'finished' && r.position > 0 ? (r.unit === 'percent' ? `${r.position}%` : r.position) : null }),
+      h('div', { class: 'pad stack stack-l' },
+        h('div', { class: 'stack' },
+          h('p', { class: 'facts' }, h('span', { class: 'tag' }, STATUS_NAME[r.status]), h('span', { class: 'mute' }, readingDates(r))),
+          where && h('p', null, where),
+          r.status === 'want' && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => change(r.id, { status: 'reading' }, 'Selamat membaca') }, 'Mulai membaca'),
+          r.status === 'reading' && h('button', { class: 'btn btn-wide', type: 'button', onclick: () => change(r.id, { status: 'finished' }, 'Ditandai selesai') }, 'Tandai selesai'),
+          h('a', { class: 'btn btn-line btn-wide', href: editReading }, 'Ubah status dan tanggal')),
+        facts.length > 0 && h('section', { class: 'stack' }, h('h2', null, 'Data buku'), h('dl', { class: 'data' }, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),
+        h('div', { class: 'stack' },
+          h('a', { class: 'btn btn-line btn-wide', href: href('editBook', { bookId }) }, 'Ubah data buku'),
+          h('button', { class: 'link', type: 'button', onclick: () => remove(book.title) }, 'Hapus buku'))));
+    if (!cover) retryCover(book);
+  }
+
+  const fail = err => { if (!gone) mount(body, missing(err)); };
+  draw().catch(fail);
+  const off = lib.onChange(() => draw().catch(fail));
+  return { title: 'Detail buku', back: true, body, dispose() { gone = true; off(); set.dispose(); } };
+}
+
+export function editReadingView({ readingId }) {
+  const body = h('div', { class: 'pad stack' });
+  lib.getReading(readingId).then(({ reading, book }) => {
+    const today = todayLocal();
+    const general = h('p', { class: 'field-msg', role: 'alert' });
+    const start = field('startedOn', 'Mulai membaca', { type: 'date', max: today, value: reading.startedOn }, { hint: 'Kosongkan bila tidak ingat.' });
+    const end = field('finishedOn', 'Selesai', { type: 'date', max: today, value: reading.finishedOn }, { hint: 'Kosongkan bila tidak ingat. Buku tanpa tanggal tidak masuk hitungan per tahun.' });
+    const [startInput, endInput] = [start, end].map(f => f.querySelector('input'));
+    const status = () => form.elements.namedItem('status').value;
+    const adapt = fill => {
+      const s = status();
+      start.hidden = s === 'want';
+      end.hidden = s === 'want' || s === 'reading';
+      end.querySelector('label').textContent = s === 'dropped' ? 'Berhenti membaca' : 'Selesai';
+      if (!fill) return;      // a newly chosen status gets its usual date, which can still be changed
+      if (s === 'reading' && !startInput.value) startInput.value = today;
+      if (!end.hidden && !endInput.value) endInput.value = today;
+    };
+    const button = h('button', { class: 'btn btn-wide', type: 'submit' }, 'Simpan');
+    const form = h('form', { class: 'stack form', novalidate: true, onsubmit: async ev => {
+      ev.preventDefault();
+      button.disabled = true;
+      general.textContent = '';
+      try {
+        await lib.updateReading(readingId, { status: status(), startedOn: startInput.value || null, finishedOn: endInput.value || null });
+        toast('Perubahan tersimpan');
+        go('book', { bookId: book.id }, { replace: true });
+      } catch (err) { showErrors(form, err, general); button.disabled = false; }
+    } },
+    h('fieldset', { class: 'choices' }, h('legend', null, 'Status'), Object.entries(STATUS_NAME).map(([value, name]) => h('label', null, h('input', { type: 'radio', name: 'status', value, checked: value === reading.status, onchange: () => adapt(true) }), h('span', null, name)))),
+    start, end, general, button);
+    mount(body, h('h2', null, book.title), form);
+    adapt(false);
+  }).catch(err => mount(body, missing(err)));
+  return { title: 'Status dan tanggal', back: true, body };
+}

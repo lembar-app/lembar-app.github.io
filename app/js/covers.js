@@ -2,6 +2,7 @@
 import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
 import { invalid, isCoverUrl } from './logic/rules.js';
+import { notify } from './library.js';
 
 const LONGEST = 1200;             // px, longest side that is stored
 const TIMEOUT_MS = 20_000;        // archive.org is often slow, and nobody waits for it
@@ -49,7 +50,7 @@ export async function download(url, { signal } = {}) {
 const byIsbn = isbn13 => `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`;
 
 async function save(bookId, cover, origin) {
-  return tx(['books', 'covers'], 'readwrite', async s => {
+  const saved = await tx(['books', 'covers'], 'readwrite', async s => {
     if (!(await req(s.books.get(bookId)))) throw new AppError(ErrorCode.BOOK_NOT_FOUND, undefined, { id: bookId });
     const old = await req(s.covers.get(bookId));
     if (origin !== 'user' && old?.origin === 'user') return old;      // a download never replaces the user's photo
@@ -58,6 +59,8 @@ async function save(bookId, cover, origin) {
     await req(s.covers.put(next));
     return next;
   });
+  notify();
+  return saved;
 }
 
 /** Fetch and store a saved book's cover. Null when no source has one; a Google book is tried by ISBN. */
@@ -76,4 +79,4 @@ export async function setPhoto(bookId, file) {
 }
 
 export const get = async bookId => (await tx(['covers'], 'readonly', s => req(s.covers.get(bookId)))) ?? null;
-export const remove = bookId => tx(['covers'], 'readwrite', s => req(s.covers.delete(bookId)));
+export async function remove(bookId) { await tx(['covers'], 'readwrite', s => req(s.covers.delete(bookId))); notify(); }

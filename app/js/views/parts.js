@@ -1,0 +1,89 @@
+// Pieces shared by several pages: book edge, covers, toast, field messages.
+import { h, mount } from '../dom.js';
+import * as covers from '../covers.js';
+
+/** Book edge (the app's signature, docs/design/12): `value` is 0–1; `pages` gives its thickness; `ribbon` marks the last page. */
+export function edge(value, { pages = null, ribbon = null, tall = false } = {}) {
+  const thick = pages ? Math.min(80, Math.round(12 + pages / (ribbon === null ? 28 : 9))) : null;
+  return h('div', { class: ['edge', tall && 'edge-tall', ribbon !== null && 'edge-rib'], style: { '--p': `${(value ?? 0) * 100}%`, ...(thick && { '--h': `${thick}px` }) }, 'aria-hidden': 'true' },
+    h('i'), ribbon !== null && h('u', null, ribbon));
+}
+
+const COLORS = [['#7a2e4d', '#ffe3ea'], ['#3b3560', '#efe6ff'], ['#2f5d62', '#e2f4f1'], ['#8a4b2a', '#ffeedd'], ['#4f5b2e', '#f1f4d8'], ['#5a4764', '#f6eaf5']];
+/** Stand-in cover: title and author on one of the theme's colours, always the same one for the same title. */
+function plainCover(book) {
+  let n = 0;
+  for (const c of book.title) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  const [bg, ink] = COLORS[n % COLORS.length];
+  return h('span', { class: 'cover-plain', style: { background: bg, color: ink } }, h('b', null, book.title || 'Tanpa judul'), h('small', null, book.authors[0] ?? ''));
+}
+
+/**
+ * Covers for one page. A stored picture is read only when it nears the screen and let go when it leaves (docs/design/06, B4).
+ * `dispose()` frees everything.
+ */
+export function coverSet() {
+  const urls = new Map();      // element → object URL
+  const books = new Map();     // element → book
+  const drop = el => { const u = urls.get(el); if (u) { URL.revokeObjectURL(u); urls.delete(el); } el.querySelector('img')?.remove(); };
+  const image = (el, src) => { const img = h('img', { src, alt: '', referrerpolicy: 'no-referrer' }); img.addEventListener('error', () => img.remove()); el.append(img); };
+  const seen = new IntersectionObserver(entries => entries.forEach(async ({ target: el, isIntersecting }) => {
+    if (!isIntersecting) { drop(el); return; }
+    const book = books.get(el);
+    const stored = await covers.get(book.id).catch(() => null);
+    if (!books.has(el) || el.querySelector('img')) return;
+    if (stored) { const u = URL.createObjectURL(stored.blob); urls.set(el, u); image(el, u); }
+    else if (book.source === 'googlebooks' && book.coverUrl) image(el, book.coverUrl);      // display only, online only
+  }), { rootMargin: '300px' });
+  return {
+    of(book) { const el = h('span', { class: 'cover', 'aria-hidden': 'true' }, plainCover(book)); books.set(el, book); seen.observe(el); return el; },
+    clear() { seen.disconnect(); for (const el of books.keys()) drop(el); books.clear(); },
+    dispose() { this.clear(); },
+  };
+}
+
+/** Picture chosen in a form, before it is saved. */
+export function picture(book, src) {
+  return h('span', { class: 'cover', 'aria-hidden': 'true' }, plainCover(book), src && h('img', { src, alt: '', referrerpolicy: 'no-referrer' }));
+}
+
+const bar = h('div', { class: 'toast', role: 'status', hidden: true });
+let hide = 0;
+/** Short message above the menu. `undo` adds an Urungkan button for 5 seconds. */
+export function toast(text, undo) {
+  if (!bar.isConnected) document.body.append(bar);
+  clearTimeout(hide);
+  const close = () => { bar.hidden = true; };
+  mount(bar, h('span', null, text), undo && h('button', { type: 'button', onclick: async () => {
+    close();
+    try { await undo(); toast('Dikembalikan'); } catch (err) { toast(err.message); }
+  } }, 'Urungkan'));
+  bar.hidden = false;
+  hide = setTimeout(close, undo ? 5000 : 3000);
+}
+
+/** One labelled input with room for its own message. */
+export function field(name, label, attrs = {}, { hint, tag = 'input' } = {}) {
+  const input = h(tag, { id: `f-${name}`, name, 'aria-describedby': `m-${name}`, autocomplete: 'off', ...attrs });
+  return h('div', { class: 'field' }, h('label', { for: `f-${name}` }, label), input, hint && h('p', { class: 'mute' }, hint), h('p', { class: 'field-msg', id: `m-${name}`, role: 'alert' }));
+}
+
+/** Show an error in a form: next to its fields when they are named, else in `general`. */
+export function showErrors(form, err, general) {
+  const fields = err.details?.fields ?? {};
+  let first = null;
+  const rest = [];
+  form.querySelectorAll('.field').forEach(f => { f.querySelector('.field-msg').textContent = ''; f.querySelector('[name]').removeAttribute('aria-invalid'); });
+  for (const [name, why] of Object.entries(fields)) {
+    const input = form.elements.namedItem(name);
+    const msg = form.querySelector(`#m-${CSS.escape(name)}`);
+    if (!msg) { rest.push(why); continue; }
+    msg.textContent = `${why[0].toUpperCase()}${why.slice(1)}.`;
+    input.setAttribute('aria-invalid', 'true');
+    const box = input.closest('details');
+    if (box) box.open = true;
+    first ||= input;
+  }
+  general.textContent = Object.keys(fields).length ? rest.join('. ') : err.message;
+  first?.focus();
+}

@@ -25,6 +25,8 @@ export function invalidate() { cache = null; emit(); }
 
 /** Subscribe to data changes. Returns an unsubscribe function. */
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+/** Tell views that something they show changed; also used by the covers module. */
+export function notify() { emit(); }
 function emit() { for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
 
 const notFound = (code, id) => new AppError(code, undefined, { id });
@@ -189,6 +191,27 @@ export async function findByIsbn(isbn13) {
 export async function listBooks({ page, limit, filter, sort } = {}) {
   const result = paginate(filterBooks(shelf(await load()), filter, sort), { page, limit });
   return { ...result, items: result.items.map(publicView) };
+}
+
+/** Numbers and choices for the shelf's filters. */
+export async function shelfFacets() {
+  const all = shelf(await load());
+  const counts = { all: all.length, want: 0, reading: 0, finished: 0, dropped: 0 };
+  const genres = new Map();
+  const years = new Set();
+  for (const v of all) {
+    counts[v.current.status]++;
+    for (const g of v.book.genres) if (!genres.has(g.toLowerCase())) genres.set(g.toLowerCase(), g);
+    for (const r of v.readings) if (r.status === 'finished' && r.finishedOn) years.add(r.finishedOn.slice(0, 4));
+  }
+  return { counts, genres: [...genres.values()].sort((a, b) => a.localeCompare(b, 'id')), years: [...years].sort().reverse() };
+}
+
+export async function getReading(readingId) {
+  const c = await load();
+  const reading = c.readings.get(readingId);
+  if (!reading) throw notFound(ErrorCode.READING_NOT_FOUND, readingId);
+  return { reading, book: c.books.get(reading.bookId) };
 }
 
 /** Books being read, the most recently read first. */

@@ -1,8 +1,6 @@
-// Pengaturan → Google Books key, and the temporary source comparison of Langkah 03.
+// Pengaturan → Google Books key.
 import { h, mount } from '../dom.js';
-import { googleKey, setGoogleKey, testGoogleKey, lookupIsbn, available } from '../booksource.js';
-import { normalize } from '../logic/isbn.js';
-import { SOURCE_NAME, outcome } from './find.js';
+import { googleKey, setGoogleKey, testGoogleKey } from '../booksource.js';
 
 const link = (url, label) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
 
@@ -36,47 +34,4 @@ export function googlePanel() {
   }
   draw();
   return el;
-}
-
-/** Temporary (Langkah 03): which source knows the user's own books. Removed in Langkah 04. */
-export function comparePanel() {
-  const scanned = () => { try { return JSON.parse(localStorage.getItem('lembar.scanTest') || '[]').map(i => i.isbn); } catch { return []; } };
-  const input = h('textarea', { id: 'isbns', rows: '6', spellcheck: 'false' }, [...new Set(scanned())].join('\n'));
-  const status = h('p', { class: 'mute', role: 'status' });
-  const list = h('ul', { class: 'log' });
-  const button = h('button', { class: 'btn btn-wide', type: 'button', onclick: run }, 'Bandingkan sumber');
-  const copy = h('button', { class: 'btn btn-line btn-wide', type: 'button', hidden: true }, 'Salin hasil');
-
-  async function check(isbn, source) {
-    try {
-      const { draft: d } = await lookupIsbn(isbn, { sources: [source] });
-      return { ok: true, title: d.title, text: [d.authors.length && 'penulis', d.totalPages && 'halaman', d.coverUrl && 'cover'].filter(Boolean).join(', ') || 'judul saja' };
-    } catch (err) { return { ok: false, text: outcome(err.code === 'ISBN_NOT_FOUND' ? 'empty' : err.code) }; }
-  }
-  async function run() {
-    const isbns = [...new Set(input.value.split(/[\n,;\t]+/).map(normalize).filter(Boolean))].slice(0, 100);
-    if (!isbns.length) { status.textContent = 'Belum ada ISBN yang valid.'; return; }
-    button.disabled = copy.hidden = true;
-    mount(list);
-    const sources = available();
-    const hits = Object.fromEntries(sources.map(s => [s, 0]));
-    let any = 0;
-    const lines = [];
-    for (const [i, isbn] of isbns.entries()) {
-      status.textContent = `Memeriksa ${i + 1} dari ${isbns.length}…`;
-      const got = await Promise.all(sources.map(s => check(isbn, s)));
-      got.forEach((g, k) => { if (g.ok) hits[sources[k]]++; });
-      if (got.some(g => g.ok)) any++;
-      const parts = got.map((g, k) => `${SOURCE_NAME[sources[k]]}: ${g.text}`);
-      const title = got.find(g => g.ok)?.title ?? '';
-      lines.push([isbn, title, ...parts].join('\t'));
-      list.append(h('li', null, h('b', null, isbn, title && ` ${title}`), h('span', { class: 'mute' }, parts.join('; '))));
-    }
-    const sum = `${sources.map(s => `${SOURCE_NAME[s]} ${hits[s]}`).join(', ')}, salah satunya ${any}, dari ${isbns.length} buku.`;
-    status.textContent = sum;
-    copy.textContent = 'Salin hasil';
-    copy.onclick = () => navigator.clipboard.writeText([sum, ...lines].join('\n')).then(() => { copy.textContent = 'Tersalin'; }, () => { copy.textContent = 'Gagal menyalin'; });
-    button.disabled = copy.hidden = false;
-  }
-  return h('section', { class: 'stack' }, h('h2', null, 'Bandingkan sumber'), h('label', { for: 'isbns' }, 'ISBN, satu per baris'), input, button, status, list, copy);
 }

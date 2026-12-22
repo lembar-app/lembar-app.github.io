@@ -3,17 +3,20 @@ import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
 import { installGlobalHandlers } from './errorlog.js';
 import { APP_VERSION } from '../version.js';
-import { homeView, shelfView, monthView, quotesView, settingsView } from './views/pages.js';
+import { homeView, monthView, quotesView, settingsView } from './views/pages.js';
 import { addView } from './views/add.js';
 import { scanView } from './views/scan.js';
+import { manualView, editBookView } from './views/bookform.js';
+import { shelfView } from './views/shelf.js';
+import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, month: monthView, quotes: quotesView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, month: monthView, quotes: quotesView, settings: settingsView };
 const TABS = [
   { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings'] },
-  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf'] },
-  { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan'] },
+  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading'] },
+  { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Bulan', icon: 'calendar', match: ['month'] },
   { name: 'quotes', label: 'Kutipan', icon: 'quote', match: ['quotes'] },
 ];
@@ -27,10 +30,15 @@ const tabs = TABS.map(t => h('a', { href: href(t.name), class: t.name === 'add' 
 document.body.replaceChildren(h('header', { class: 'bar' }, backBtn, titleEl, gear), main, h('nav', { class: 'tabs', 'aria-label': 'Menu utama' }, tabs));
 document.documentElement.dataset.version = APP_VERSION;
 
+// Leftovers of the test panels in Langkah 01-03.
+try { localStorage.removeItem('lembar.scanTest'); indexedDB.deleteDatabase('lembar-uji'); } catch { /* nothing to clean */ }
+
 let current = null;
+let from = null;
 startRouter(route => {
   current?.dispose?.();        // views that hold something (camera, timers) let go of it here
-  current = VIEWS[route.name](route.params);
+  current = VIEWS[route.name](route.params, { from });
+  from = route.name;
   titleEl.textContent = current.title;
   document.title = route.name === 'home' ? 'Lembar' : `${current.title} · Lembar`;
   backBtn.hidden = !current.back;
@@ -39,4 +47,5 @@ startRouter(route => {
   mount(main, current.body);
   main.focus({ preventScroll: true });
   scrollTo(0, 0);
+  current.shown?.();
 });

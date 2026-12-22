@@ -245,3 +245,10 @@ Rincian: [Langkah 01](../implementation/step-01-foundation-scan.md).
 - `lookupIsbn` dan `searchTitle` menerima `sources` untuk memilih sumber.
 
 Rincian: [Langkah 03](../implementation/step-03-book-sources.md).
+
+## Revisi 2026-12-22: Langkah 04 implementasi
+
+- `library` mendapat `shelfFacets()` (jumlah per status, genre, dan tahun untuk saringan Rak), `getReading(readingId)`, dan urutan `finished`.
+- `#/tambah/manual` juga dipakai untuk memeriksa hasil pencarian sebelum disimpan (F5).
+
+Rincian: [Langkah 04](../implementation/step-04-add-shelf-detail.md).

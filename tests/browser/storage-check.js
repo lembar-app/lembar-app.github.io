@@ -1,8 +1,8 @@
-// Temporary (removed in Langkah 04): exercises the storage layer in the user's own browser, in a separate
+// Exercises the storage layer in a real browser, in a separate
 // database, because Node has no IndexedDB. Real data in "lembar" is never opened here.
-import { useDatabase, tx, req, closeDB, STORES } from './store.js';
-import * as lib from './library.js';
-import { todayLocal } from './logic/rules.js';
+import { useDatabase, tx, req, closeDB, STORES } from '/js/store.js';
+import * as lib from '/js/library.js';
+import { todayLocal } from '/js/logic/rules.js';
 
 export const CHECK_DB = 'lembar-uji';
 const BOOKS = 1000;

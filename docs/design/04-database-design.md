@@ -197,3 +197,9 @@ Konsistensi kuat dibutuhkan pada tiga tempat, semuanya dijamin transaksi Indexed
 ## Komponen berbayar
 
 Tidak ada. [Estimasi biaya](pricing-estimate.md) tidak berubah.
+
+## Revisi 2026-12-22: Langkah 02 implementasi
+
+Skema tidak berubah. Beberapa keadaan yang belum disebut R1–R14 diperjelas: tanggal mulai mengikuti sesi tertua, tanggal selesai tidak boleh sebelum sesi terakhir, dan buku yang sudah punya sesi, nilai, suka, atau ulasan tidak bisa kembali ke "Ingin dibaca".
+
+Rincian: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).

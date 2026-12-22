@@ -11,7 +11,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | Langkah | Judul | Cakupan | Status | Dikonfirmasi user | Log |
 |---|---|---|---|---|---|
 | 01 | [Fondasi dan scan barcode](step-01-foundation-scan.md) | Git, kerangka app, tema Jurnal, navigasi, validasi ISBN, kamera dan pembaca barcode (F1 sebagian) | Selesai | 2026-12-22 | [Log](logs/step-01-foundation-scan-log.md) |
-| 02 | Lapisan data | IndexedDB skema v1, modul `library`, aturan R1–R21, progres, urungkan hapus | Belum | – | – |
+| 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB skema v1, modul `library`, aturan R1–R14, progres, urungkan hapus | Menunggu konfirmasi | – | – |
 | 03 | Sumber buku | Open Library, Google Books opsional, cover; perbandingan dengan ≥20 ISBN milik user (F2, F3) | Belum | – | – |
 | 04 | Tambah, Rak, dan Detail | Alur scan sampai simpan, isi manual, saring dan cari, ubah dan hapus (F1–F7, F21, F25) | Belum | – | – |
 | 05 | Sesi baca, Beranda, dan streak | Catat sesi halaman/persen, tepi buku, streak, kalender hari baca (F8, F9, F27) | Belum | – | – |

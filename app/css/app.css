@@ -93,5 +93,6 @@ input[aria-invalid="true"] { border-color: var(--edge); }
 .scan-status { font: 600 19px/1.35 var(--text); }
 .log { display: grid; padding: 0; list-style: none; }
 .log li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.log li > :first-child { flex: 1; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

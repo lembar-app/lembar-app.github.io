@@ -1,6 +1,6 @@
 // Made by scripts/gen-sw-manifest.mjs. Do not edit.
 self.LEMBAR = {
- "build": "e556c78c31d6",
+ "build": "9b5aa0e0f23a",
  "files": {
   "css/app.css": "532cc30bb25bf7ae",
   "fonts/grandstander-latin-ext.woff2": "d8e9e648d54bf48e",
@@ -55,6 +55,6 @@ self.LEMBAR = {
   "js/views/shelf.js": "9f2899312dba84ac",
   "js/views/sources.js": "e787078e43b9fe9b",
   "manifest.webmanifest": "5de1316b916cdb17",
-  "version.js": "3e7ea5e3041225b1"
+  "version.js": "0958061d45f10e55"
  }
 };

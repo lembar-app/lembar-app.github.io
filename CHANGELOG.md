@@ -2,6 +2,10 @@
 
 Versi mengikuti `docs/design/10-deployment-maintenance.md`: fitur menaikkan angka tengah, perbaikan menaikkan angka terakhir.
 
+## [1.0.0] - 2026-12-22
+
+Rilis pertama untuk pencatatan sungguhan, setelah pemasangan, tanpa internet, timer, serta backup dan pemulihan lulus diuji di HP. Isinya sama dengan 0.9.0.
+
 ## [0.9.0] - 2026-12-22
 
 Versi uji pertama di `https://lembar-app.github.io/`. Pencatatan sungguhan menunggu 1.0.

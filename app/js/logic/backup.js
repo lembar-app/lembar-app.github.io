@@ -79,7 +79,7 @@ const cleaners = {
   },
   sessions(raw, { now, today, seen }) {
     const readingId = link(raw, 'readingId');
-    const reading = seen.readings.get(readingId) ?? refuse('putaran bacanya tidak ada di file');
+    const reading = seen.readings.get(readingId) ?? refuse('bacaannya tidak ada di file');
     if (!Number.isInteger(own(raw, 'from'))) refuse('posisi awal tidak valid');
     const fields = validateSession({ date: text(raw, 'date'), unit: own(raw, 'unit'), from: own(raw, 'from'), to: own(raw, 'to'), minutes: own(raw, 'minutes'), note: text(raw, 'note') }, reading, [], { today });
     return { id: link(raw, 'id'), readingId, ...fields, ...times(raw, now) };
@@ -213,7 +213,7 @@ export function planImport(stored, file, { newId, now = Date.now() }) {
     const next = { ...r, bookId: had.readings.get(r.id)?.bookId ?? bookIdOf.get(r.bookId) };
     const active = activeOf.get(next.bookId);
     if (isActive(next)) {
-      if (active && active !== r.id) { skipped.push({ kind: 'readings', reason: 'buku ini sudah punya putaran yang belum selesai' }); continue; }
+      if (active && active !== r.id) { skipped.push({ kind: 'readings', reason: 'buku ini sudah punya bacaan yang belum selesai' }); continue; }
       activeOf.set(next.bookId, r.id);
     } else if (active === r.id) activeOf.delete(next.bookId);
     take('readings', next);
@@ -221,7 +221,7 @@ export function planImport(stored, file, { newId, now = Date.now() }) {
 
   const touched = new Set(changed.readings);
   for (const x of file.sessions) {
-    if (!all.readings.has(x.readingId)) { skipped.push({ kind: 'sessions', reason: 'putaran bacanya dilewati' }); continue; }
+    if (!all.readings.has(x.readingId)) { skipped.push({ kind: 'sessions', reason: 'bacaannya dilewati' }); continue; }
     if (!isNewer('sessions', x)) continue;
     touched.add(x.readingId);
     if (had.sessions.has(x.id)) touched.add(had.sessions.get(x.id).readingId);

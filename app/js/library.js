@@ -4,7 +4,7 @@ import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
 import {
   validateBook, validateSession, changeReading, applySessions, newReading, currentOf, progressOf, atEnd,
-  isActive, bySessionOrder, pagesOf, filterBooks, paginate, invalid,
+  ratingOf, isActive, bySessionOrder, pagesOf, filterBooks, paginate, invalid,
 } from './logic/rules.js';
 
 export const UNDO_WINDOW_MS = 6000;      // the UI offers undo for 5 s
@@ -62,7 +62,7 @@ async function rejectSecondActive(store, reading) {
 const lastActivity = readings => Math.max(...readings.map(r => r.updatedAt));
 function viewOf(book, readings) {
   const current = currentOf(readings);
-  return { book, current, readingCount: readings.length, progress: progressOf(current) };
+  return { book, current, readingCount: readings.length, progress: progressOf(current), rating: ratingOf(readings) };
 }
 const readingsIn = (c, bookId) => [...c.readings.values()].filter(r => r.bookId === bookId);
 
@@ -255,8 +255,9 @@ export async function startReading(bookId, first = { status: 'reading' }) {
   const reading = await tx(['books', 'readings'], 'readwrite', async s => {
     const book = await need(s.books, bookId, ErrorCode.BOOK_NOT_FOUND);
     // Always newer than the book's other readings, even on a clock with coarse steps.
-    const now = Math.max(Date.now(), 1 + Math.max(...(await readingsOf(s.readings, bookId)).map(r => r.createdAt)));
-    const blank = newReading({ id: newId(), bookId, totalPages: book.totalPages, now });
+    const before = await readingsOf(s.readings, bookId);
+    const now = Math.max(Date.now(), 1 + Math.max(...before.map(r => r.createdAt)));
+    const blank = { ...newReading({ id: newId(), bookId, totalPages: book.totalPages, now }), unit: currentOf(before).unit };
     await rejectSecondActive(s.readings, blank);
     const r = changeReading(blank, first);
     await req(s.readings.add(r));
@@ -287,7 +288,7 @@ export async function removeReading(readingId) {
   const stores = ['readings', 'sessions', 'longReviews'];
   const gone = await tx(stores, 'readwrite', async s => {
     const reading = await need(s.readings, readingId, ErrorCode.READING_NOT_FOUND);
-    if ((await readingsOf(s.readings, reading.bookId)).length === 1) throw invalid({ reading: 'ini satu-satunya putaran; hapus bukunya' });
+    if ((await readingsOf(s.readings, reading.bookId)).length === 1) throw invalid({ reading: 'ini satu-satunya bacaan; hapus bukunya' });
     return takeReading(s, reading);
   });
   c.readings.delete(readingId);

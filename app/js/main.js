@@ -20,9 +20,9 @@ import { bookView, editReadingView } from './views/book.js';
 
 installGlobalHandlers();
 
-const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, month: monthView, monthOf: monthView, monthCard: monthCardView, stats: statsView, statsOf: statsView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
+const VIEWS = { home: homeView, shelf: shelfView, add: addView, scan: scanView, manual: manualView, book: bookView, reading: bookView, editBook: editBookView, editReading: editReadingView, review: reviewView, bookQuote: quoteFormView, newQuote: quoteFormView, editQuote: quoteFormView, month: monthView, monthOf: monthView, monthCard: monthCardView, stats: statsView, statsOf: statsView, quotes: quotesView, readingCard: readingCardView, quoteCard: quoteCardView, settings: settingsView };
 const TABS = [
-  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'editBook', 'editReading', 'review', 'bookQuote', 'readingCard'] },
+  { name: 'shelf', label: 'Rak', icon: 'shelf', match: ['shelf', 'book', 'reading', 'editBook', 'editReading', 'review', 'bookQuote', 'readingCard'] },
   { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'settings'] },
   { name: 'add', label: 'Tambah buku', icon: 'plus', match: ['add', 'scan', 'manual'] },
   { name: 'month', label: 'Jejak Baca', icon: 'calendar', match: ['month', 'monthOf', 'monthCard', 'stats', 'statsOf'] },

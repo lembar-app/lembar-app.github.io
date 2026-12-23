@@ -8,6 +8,7 @@ const ROUTES = {
   manual: '#/tambah/manual',
   book: '#/buku/:bookId',
   editBook: '#/buku/:bookId/ubah',
+  reading: '#/putaran/:readingId',
   editReading: '#/putaran/:readingId/ubah',
   review: '#/putaran/:readingId/nilai',
   bookQuote: '#/buku/:bookId/kutipan/baru',
@@ -50,9 +51,10 @@ export function go(name, params, { replace = false } = {}) {
   replace ? location.replace(href(name, params)) : location.assign(href(name, params));
 }
 
-/** Leave a finished form. Going back, when it was opened from that page, keeps the page out of the history twice. */
+/** Leave a finished form. Going back, when it was opened from that page, keeps the page out of the history twice.
+ *  A form about one reading can be opened from the book or from the page of that reading. */
 export function leave(name, params, opener) {
-  opener === name ? history.back() : go(name, params, { replace: true });
+  opener === name || (name === 'book' && opener === 'reading') ? history.back() : go(name, params, { replace: true });
 }
 
 export function startRouter(onRoute) {

@@ -4,11 +4,11 @@
 const MESSAGES = {
   VALIDATION_FAILED: 'Isian belum valid.',
   BOOK_NOT_FOUND: 'Buku ini tidak ada atau sudah dihapus.',
-  READING_NOT_FOUND: 'Putaran baca ini tidak ada atau sudah dihapus.',
+  READING_NOT_FOUND: 'Bacaan ini tidak ada atau sudah dihapus.',
   SESSION_NOT_FOUND: 'Sesi baca ini tidak ada atau sudah dihapus.',
   QUOTE_NOT_FOUND: 'Kutipan ini tidak ada atau sudah dihapus.',
   DUPLICATE_ISBN: 'Buku dengan ISBN ini sudah ada di rakmu.',
-  READING_ACTIVE: 'Buku ini masih punya putaran baca yang belum selesai.',
+  READING_ACTIVE: 'Buku ini masih punya bacaan yang belum selesai.',
   ISBN_NOT_FOUND: 'Buku ini tidak ada di sumber yang dicari.',
   NETWORK_OFFLINE: 'Tidak ada internet. Isi data buku sendiri, atau coba lagi nanti.',
   NETWORK_TIMEOUT: 'Sumber data buku terlalu lama menjawab. Coba lagi.',

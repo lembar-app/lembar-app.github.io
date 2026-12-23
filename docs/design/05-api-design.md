@@ -316,3 +316,10 @@ Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
 - `library.allSessions()` mengembalikan semua sesi dan menyimpannya di memori sampai ada sesi yang berubah.
 
 Lihat [Langkah 14](../implementation/step-14-statistics.md).
+
+## Revisi 2026-12-23: Langkah 15 implementasi
+
+- Rute baru `#/putaran/:readingId` untuk melihat satu putaran.
+- `BookView` mendapat field `rating`, yaitu nilai terakhir yang pernah diberikan.
+
+Lihat [Langkah 15](../implementation/step-15-reread.md).

@@ -47,7 +47,7 @@ test('rating as typed', () => {
 });
 
 test('shelf filter by rating leaves unrated books out', () => {
-  const views = [95, 60, 59, null].map(rating => ({ book: { title: 'a', authors: [], genres: [] }, current: { rating, status: 'finished' }, readings: [{ liked: rating === 60 }], activity: 0 }));
+  const views = [95, 60, 59, null].map(rating => { const current = { rating, status: 'finished', liked: rating === 60, createdAt: 1 }; return { book: { title: 'a', authors: [], genres: [] }, current, readings: [current], activity: 0 }; });
   const found = f => filterBooks(views, f).map(v => v.current.rating);
   assert.deepEqual(found({ ratingMin: 60 }), [95, 60]);
   assert.deepEqual(found({ ratingMax: 59 }), [59]);

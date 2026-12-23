@@ -219,3 +219,7 @@ Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
 ## Revisi 2026-12-23: Langkah 14 implementasi
 
 Aturan R8 sekarang juga dipakai untuk jumlah halaman di Jejak Baca dan kartu bulan. Skema database tidak berubah. Lihat [Langkah 14](../implementation/step-14-statistics.md).
+
+## Revisi 2026-12-23: Langkah 15 implementasi
+
+Skema tidak berubah. Dua keadaan diperjelas: putaran baru memakai satuan putaran sebelumnya, dan saringan nilai di Rak memakai nilai terakhir bila putaran terbaru belum dinilai. Lihat [Langkah 15](../implementation/step-15-reread.md).

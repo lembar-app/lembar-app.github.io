@@ -184,7 +184,7 @@ a.link { display: inline-flex; align-items: center; justify-content: center; col
 .also .edge { height: 18px; }
 .rows { display: grid; }
 .rows:empty { display: none; }
-.rows button { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; min-height: 56px; align-content: center; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-variant-numeric: tabular-nums; }
+.rows button, .rows a { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; min-height: 56px; align-content: center; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; text-align: left; text-decoration: none; font-variant-numeric: tabular-nums; }
 .rows .mute:nth-child(even) { text-align: right; }
 .sheet h2:focus { outline: none; }
 .sheet .pair input:not([type="checkbox"]) { padding-inline: 10px 8px; }

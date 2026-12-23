@@ -22,6 +22,7 @@ test('pages of one book or reading carry its id', () => {
   assert.deepEqual(parseRoute(href('editBook', { bookId })), { name: 'editBook', params: { bookId }, redirected: false });
   assert.equal(parseRoute(href('book', { bookId })).name, 'book');
   assert.equal(parseRoute('#/putaran/r1/ubah').params.readingId, 'r1');
+  assert.deepEqual(parseRoute('#/putaran/r1'), { name: 'reading', params: { readingId: 'r1' }, redirected: false });
   for (const x of ['#/buku', '#/buku/', '#/buku/a b', '#/buku/%2e%2e/ubah', '#/buku/x/hapus']) assert.ok(parseRoute(x).redirected, x);
   assert.throws(() => href('book', { bookId: '../x' }));
   assert.throws(() => href('book'));

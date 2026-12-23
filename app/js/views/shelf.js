@@ -13,11 +13,11 @@ const ratedFilter = k => (k === 'low' ? { ratingMax: 59 } : k === 'liked' ? { li
 // What the shelf shows, kept while the app is open so that Back returns to the same place.
 let state = { q: '', status: '', genre: '', year: '', rated: '', sort: '', pages: 1, scroll: 0 };
 
-const caption = ({ current, progress }) => (current.rating ? formatRating(current.rating)
+const caption = ({ current, progress, rating }, byRating) => (byRating && rating ? formatRating(rating) : current.rating ? formatRating(current.rating)
   : current.status === 'reading' ? (progress === null ? `Halaman ${current.position}` : `${Math.floor(progress * 100)}%`) : STATUS_NAME[current.status]);
 
 export function shelfView(_, { from } = {}) {
-  if (!['book', 'editBook', 'editReading'].includes(from)) state = { ...state, pages: 1, scroll: 0 };
+  if (!['book', 'reading', 'editBook', 'editReading'].includes(from)) state = { ...state, pages: 1, scroll: 0 };
   const covers = coverSet();
   const body = h('div');
   const grid = h('div', { class: 'stack' });
@@ -33,7 +33,7 @@ export function shelfView(_, { from } = {}) {
   const select = (name, label, options) => h('label', null, label, h('select', { onchange: ev => set({ [name]: ev.target.value }) }, options.map(([v, text]) => h('option', { value: v, selected: v === state[name] }, text))));
 
   const tile = v => h('a', { href: href('book', { bookId: v.book.id }) }, covers.of(v.book),
-    v.current.status === 'reading' && edge(v.progress), h('b', null, v.book.title), h('span', { class: 'mute' }, caption(v)));
+    v.current.status === 'reading' && edge(v.progress), h('b', null, v.book.title), h('span', { class: 'mute' }, caption(v, state.rated || state.sort === 'rating')));
 
   async function draw() {
     const mine = ++run;

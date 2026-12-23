@@ -257,6 +257,12 @@ export function currentOf(readings) {
   return readings.find(isActive) || readings.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
 }
 
+/** The rating a book is known by: that of the current reading, else of the newest one that has a rating. */
+export function ratingOf(readings) {
+  const current = currentOf(readings);
+  return current.rating ?? [...readings].sort((a, b) => b.createdAt - a.createdAt).find(r => r.rating !== null)?.rating ?? null;
+}
+
 // ---- Shelf ----
 
 export const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -268,7 +274,7 @@ const SORTS = {
   author: (a, b) => alpha.compare(a.book.authors[0] || '\uffff', b.book.authors[0] || '\uffff') || SORTS.title(a, b),
   // Unknown finish dates go last.
   finished: (a, b) => (b.current.finishedOn ?? '').localeCompare(a.current.finishedOn ?? '') || SORTS.recent(a, b),
-  rating: (a, b) => (b.current.rating ?? 0) - (a.current.rating ?? 0) || SORTS.recent(a, b),
+  rating: (a, b) => (ratingOf(b.readings) ?? 0) - (ratingOf(a.readings) ?? 0) || SORTS.recent(a, b),
 };
 
 /** @param {object[]} views {book, current, readings, activity} @param {object} [filter] q, status, ratingMin, ratingMax, genre, year, liked */
@@ -281,8 +287,10 @@ export function filterBooks(views, filter = {}, sort = 'recent') {
       if (!words.every(w => text.includes(w))) return false;
     }
     if (filter.status && current.status !== filter.status) return false;
-    if (filter.ratingMin != null && !(current.rating >= filter.ratingMin)) return false;
-    if (filter.ratingMax != null && !(current.rating !== null && current.rating <= filter.ratingMax)) return false;
+    if (filter.ratingMin != null || filter.ratingMax != null) {
+      const rating = ratingOf(readings);
+      if (rating === null || rating < (filter.ratingMin ?? 0) || rating > (filter.ratingMax ?? Infinity)) return false;
+    }
     if (filter.genre && !book.genres.some(g => fold(g) === fold(filter.genre))) return false;
     if (filter.year && !readings.some(r => r.status === 'finished' && r.finishedOn?.startsWith(`${filter.year}-`))) return false;
     if (filter.liked && !readings.some(r => r.liked)) return false;      // R11

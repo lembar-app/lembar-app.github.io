@@ -95,3 +95,7 @@ Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
 - Grafik batang mendatar memakai pola tepi buku. Grafik tegak di Detail buku memakai warna polos, karena batangnya terlalu sempit untuk pola.
 
 Lihat [Langkah 14](../implementation/step-14-statistics.md).
+
+## Revisi 2026-12-23: Langkah 15 implementasi
+
+Baca ulang (F12) memakai pola yang sudah ada: lembar pilihan untuk **Baca lagi**, baris daftar untuk **Riwayat baca**, dan susunan Detail buku untuk Detail bacaan. Di layar, putaran disebut **bacaan**. Lihat [Langkah 15](../implementation/step-15-reread.md).

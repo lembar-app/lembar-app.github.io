@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validateBook, validateSession, changeReading, applySessions, newReading, currentOf, convert, progressOf, pagesOf,
+  validateBook, validateSession, changeReading, applySessions, newReading, currentOf, ratingOf, convert, progressOf, pagesOf,
   atEnd, isIsoDate, todayLocal, filterBooks, paginate,
 } from '../app/js/logic/rules.js';
 
@@ -146,4 +146,17 @@ test('shelf: search, filters, order and pages', () => {
   assert.deepEqual(titles({ ratingMax: 70 }), ['Café Paris']);
   assert.deepEqual(titles({ liked: true }), ['Café Paris']);
   assert.deepEqual(paginate([1, 2, 3, 4, 5], { page: 9, limit: 2 }), { items: [5], page: 3, limit: 2, total: 5, totalPages: 3 });
+});
+
+test('F12: a book that is being read again keeps its last rating on the shelf', () => {
+  const old = fresh({ id: 'a', status: 'finished', rating: 70, createdAt: 1 });
+  const second = fresh({ id: 'b', status: 'finished', rating: 90, createdAt: 5 });
+  const now = fresh({ id: 'c', status: 'reading', createdAt: 9 });
+  assert.equal(ratingOf([old, now, second]), 90);
+  assert.equal(ratingOf([old, second, { ...now, rating: 50 }]), 50);
+  assert.equal(ratingOf([now]), null);
+  const view = readings => ({ book: { title: 'x', authors: [], genres: [] }, current: currentOf(readings), readings, activity: 1 });
+  const again = view([old, second, now]);
+  assert.deepEqual(filterBooks([view([now]), again], { ratingMin: 80 }), [again]);
+  assert.deepEqual(filterBooks([view([now]), again], {}, 'rating')[0], again);
 });

@@ -9,7 +9,7 @@ import { todayLocal } from '../logic/rules.js';
 import { dateText, timeText } from '../logic/format.js';
 import { sheet, toast } from './parts.js';
 
-const NAMES = { books: 'buku', readings: 'putaran baca', sessions: 'sesi baca', quotes: 'kutipan', covers: 'foto cover', longReviews: 'ulasan panjang', lists: 'list', isbn: 'ISBN' };
+const NAMES = { books: 'buku', readings: 'bacaan', sessions: 'sesi baca', quotes: 'kutipan', covers: 'foto cover', longReviews: 'ulasan panjang', lists: 'list', isbn: 'ISBN' };
 const num = n => n.toLocaleString('id-ID');
 export const sizeText = b => (b < 1e6 ? `${num(Math.max(1, Math.round(b / 1000)))} KB` : `${num(Math.round(b / 1e5) / 10)} MB`);
 const whenText = ms => `${dateText(todayLocal(new Date(ms)))} pukul ${timeText(ms)}`;

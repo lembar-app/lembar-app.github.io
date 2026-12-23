@@ -33,8 +33,15 @@ Langkah terakhir untuk versi 1.2 (F16).
 - Lebar 320 dan 360 px tidak melebar, tema gelap terbaca, dan target sentuh minimal 44 px.
 - Uji alur Langkah 02, 04, 05, 07, 08, 09, 11, 12, 13, 14, 15, dan 16 diulang dan lulus.
 
-**Belum teruji:** membagikan beberapa gambar ke TikTok, menyimpan banyak file di HP, dan pembaruan dari 1.1.0 di alamat asli.
+**Belum teruji:** membagikan beberapa gambar ke TikTok dan menyimpan banyak file di HP.
 
 ## Rilis
 
-Menunggu persetujuan user untuk push ke GitHub.
+User menyetujui penerbitan pada 2026-12-23. Versi 1.2.0 (`b37541f`) lulus pipeline GitHub dan terbit di `https://lembar-app.github.io/`.
+
+Diperiksa di alamat asli dengan Brave laptop:
+
+- Pembaruan sungguhan dari 1.1.0 ke 1.2.0 berjalan, dan buku serta sesinya tetap ada.
+- Tanpa internet, Statistik terbuka, dan kartu list serta slide ulasan bisa dibuat.
+- Backup berisi list dan ulasan panjang terbaca kembali tanpa data yang dilewati.
+- Folder `docs/` dan `tests/` tidak ikut terbit.

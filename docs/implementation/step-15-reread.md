@@ -1,4 +1,4 @@
-Status: MENUNGGU KONFIRMASI
+Status: SELESAI (dikonfirmasi user 2026-12-23)
 
 # Langkah 15 — Baca ulang
 

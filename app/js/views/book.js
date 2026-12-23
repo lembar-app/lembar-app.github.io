@@ -9,6 +9,8 @@ import { currentOf, progressOf, todayLocal, formatRating } from '../logic/rules.
 import { SOURCE_NAME } from './find.js';
 import { openSession, sessionRow } from './session.js';
 import { quoteItem } from './quotes.js';
+import { progressColumns } from '../logic/stats.js';
+import { columns } from './charts.js';
 import { coverSet, edge, field, showErrors, toast } from './parts.js';
 
 const minutes = list => list.reduce((n, s) => n + (s.minutes ?? 0), 0);
@@ -73,6 +75,7 @@ export function bookView({ bookId }) {
         r.status !== 'want' && h('section', { class: 'stack' },
           h('div', { class: 'head' }, h('h2', null, 'Sesi baca'), !['want', 'reading'].includes(r.status) && h('button', { class: 'link', type: 'button', onclick: () => openSession(r.id) }, 'Tambah')),
           sessions.length ? h('p', { class: 'mute' }, [`${sessions.length} sesi`, minutes(sessions) && durationText(minutes(sessions))].filter(Boolean).join(', ')) : h('p', { class: 'mute' }, 'Belum ada sesi yang dicatat.'),
+          columns(progressColumns(sessions, r.totalPages)),
           h('div', { class: 'rows' }, (all ? sessions : sessions.slice(0, 6)).map(s => sessionRow(s, { totalPages: r.totalPages }))),
           !all && sessions.length > 6 && h('button', { class: 'link', type: 'button', onclick: () => { all = true; draw(); } }, `Lihat semua ${sessions.length} sesi`)),
         facts.length > 0 && h('section', { class: 'stack' }, h('h2', null, 'Data buku'), h('dl', { class: 'data' }, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),

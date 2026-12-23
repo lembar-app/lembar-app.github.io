@@ -38,7 +38,7 @@ export function timeText(ms) {
 export function durationText(minutes) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return [h && `${h} jam`, (m || !h) && `${m} menit`].filter(Boolean).join(' ');
+  return [h && `${h.toLocaleString('id-ID')} jam`, (m || !h) && `${m} menit`].filter(Boolean).join(' ');
 }
 
 export const splitList = text => String(text ?? '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);

@@ -31,9 +31,12 @@ export function onChange(fn) { listeners.add(fn); return () => listeners.delete(
 export function notify() { emit(); }
 function emit() { for (const fn of listeners) { try { fn(); } catch { /* a view's error must not break a write */ } } }
 
-function forgetDays() { days = null; dayCounts = null; }
+let everySession = null;      // promise of all sessions in reading order, for all-time statistics; dropped at every session write
+
+function forgetDays() { days = null; dayCounts = null; everySession = null; }
 /** One session moved from one date to another; null when it was added or deleted. */
 function moveDay(before, after) {
+  everySession = null;
   if (!dayCounts) { forgetDays(); return; }      // not read yet, or being read right now
   if (before) dayCounts.get(before) > 1 ? dayCounts.set(before, dayCounts.get(before) - 1) : dayCounts.delete(before);
   if (after) dayCounts.set(after, (dayCounts.get(after) ?? 0) + 1);
@@ -371,9 +374,21 @@ export async function readingDays() {
 
 /** Sessions between two dates with their book and page count (R7), oldest first. */
 export async function sessionsBetween(from, to) {
+  return withBooks((await tx(['sessions'], 'readonly', s => req(s.sessions.index('byDate').getAll(IDBKeyRange.bound(from, to))))).sort(bySessionOrder));
+}
+
+/** Every session with its book and page count, oldest first. Kept in memory until a session changes. */
+export async function allSessions() {
+  if (!everySession) {
+    const reading = everySession = tx(['sessions'], 'readonly', s => req(s.sessions.getAll())).then(list => list.sort(bySessionOrder));
+    reading.catch(() => { if (everySession === reading) everySession = null; });
+  }
+  return withBooks(await everySession);
+}
+
+async function withBooks(sessions) {
   const c = await load();
-  const list = await tx(['sessions'], 'readonly', s => req(s.sessions.index('byDate').getAll(IDBKeyRange.bound(from, to))));
-  return list.sort(bySessionOrder).flatMap(session => {
+  return sessions.flatMap(session => {
     const reading = c.readings.get(session.readingId);
     const book = reading && c.books.get(reading.bookId);
     return book ? [{ session, book, pages: pagesOf(session, reading.totalPages) }] : [];

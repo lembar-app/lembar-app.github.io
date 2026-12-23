@@ -1,5 +1,6 @@
 // Monthly Reads (F29, F30): one month of readings as ribbons, lists and totals. Pure functions over YYYY-MM-DD strings.
 import { monthWeeks } from './streak.js';
+import { unloggedPages } from './stats.js';
 
 /**
  * First and last day of a reading's ribbon; null when it has no date to stand on.
@@ -52,7 +53,7 @@ export function summary({ month, readings, sessions }) {
     weeks: weeks.map(w => ({ ...w, read: new Set(w.days.filter(d => read.has(d))) })),
     finished,
     dropped: ended('dropped'),
-    totals: { books: finished.length, pages: sum(sessions, x => x.pages), minutes: sum(sessions, x => x.session.minutes), days: read.size },
+    totals: { books: finished.length, pages: sum(sessions, x => x.pages) + sum(finished, unloggedPages), minutes: sum(sessions, x => x.session.minutes), days: read.size },
   };
 }
 

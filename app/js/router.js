@@ -14,6 +14,8 @@ const ROUTES = {
   month: '#/bulan',
   monthOf: '#/bulan/:month',
   monthCard: '#/bulan/:month/story',
+  stats: '#/statistik',
+  statsOf: '#/statistik/:year',
   quotes: '#/kutipan',
   newQuote: '#/kutipan/baru',
   editQuote: '#/kutipan/:quoteId/ubah',

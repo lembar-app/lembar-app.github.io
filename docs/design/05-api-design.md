@@ -307,3 +307,12 @@ Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
 Rute `#/fokus` dan `#/fokus/<readingId>`, modul `timer`, fungsi `library.addTimerSession`, serta kode error `TIMER_ACTIVE` dan `TIMER_NOT_FOUND` dihapus. Alamat lama membuka Beranda.
 
 Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
+
+## Revisi 2026-12-23: Langkah 14 implementasi
+
+- `stats.summary({ year, readings, sessions, today })` menerima data yang sudah dibaca, sehingga modulnya tetap berupa fungsi murni. `year: null` berarti semua tahun.
+- `stats.calendar` tidak dibuat, karena `monthly.summary` sudah memuat hari baca. Gantinya adalah `stats.progressColumns(sessions, totalPages)` untuk grafik satu buku.
+- Rute baru `#/statistik/:year`, dengan tahun atau `semua`.
+- `library.allSessions()` mengembalikan semua sesi dan menyimpannya di memori sampai ada sesi yang berubah.
+
+Lihat [Langkah 14](../implementation/step-14-statistics.md).

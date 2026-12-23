@@ -88,3 +88,10 @@ Di laptop: semua layar pada mode terang dan gelap tidak ada yang melebar keluar 
 Layar Fokus dan tombol "Mulai fokus" dihapus. Tombol **Catat sesi** kini selebar layar di Beranda dan Detail buku.
 
 Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
+
+## Revisi 2026-12-23: Langkah 14 implementasi
+
+- Tombol **Lihat statistik** ada di bagian bawah Jejak Baca, dan tahunnya mengikuti bulan yang sedang dibuka.
+- Grafik batang mendatar memakai pola tepi buku. Grafik tegak di Detail buku memakai warna polos, karena batangnya terlalu sempit untuk pola.
+
+Lihat [Langkah 14](../implementation/step-14-statistics.md).

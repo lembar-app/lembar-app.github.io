@@ -215,3 +215,7 @@ Rincian: [Langkah 12](../implementation/step-12-book-ribbons.md).
 Record `meta.activeTimer`, aturan R15–R17 dan R21, serta query Q11 tidak berlaku lagi. Record yang tersisa dari versi 1.0 dihapus saat app dibuka. Field `sessions.minutes` tetap ada dan diisi dengan diketik. Skema tetap v1.
 
 Rincian: [Langkah 13](../implementation/step-13-monthly-card.md).
+
+## Revisi 2026-12-23: Langkah 14 implementasi
+
+Aturan R8 sekarang juga dipakai untuk jumlah halaman di Jejak Baca dan kartu bulan. Skema database tidak berubah. Lihat [Langkah 14](../implementation/step-14-statistics.md).

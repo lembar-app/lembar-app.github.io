@@ -79,3 +79,10 @@ Tidak ada. [Estimasi biaya](pricing-estimate.md) tidak berubah.
 ## Revisi 2026-12-22: Langkah 10 implementasi
 
 Semua target yang sudah ada fiturnya tercapai pada data target dengan prosesor diperlambat 4 kali, setelah Beranda diperbaiki dari 4,6 menjadi 1,5 detik. Hasil lengkap: [Langkah 10](../implementation/step-10-release.md).
+
+## Revisi 2026-12-23: Langkah 14 implementasi
+
+- B1: yang disimpan di memori adalah daftar sesi yang sudah urut, bukan ringkasan per tanggal. Menghitung ulang ringkasan dari 20.000 sesi hanya 0,2 detik pada prosesor yang diperlambat 4 kali. Yang lama adalah membaca database.
+- Pembukaan pertama memakan 1,8–1,9 detik pada data uji penuh, melewati target 0,5 detik. Pembukaan berikutnya 0,3 detik.
+
+Lihat [Langkah 14](../implementation/step-14-statistics.md).

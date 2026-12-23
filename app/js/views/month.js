@@ -89,7 +89,8 @@ export function monthView({ month } = {}) {
       chosen && detail,
       list('Selesai dibaca', finished),
       list('Berhenti', dropped),
-      h('p', null, current ? `Streak sekarang ${current} hari, rekor ${longest} hari.` : longest ? `Streak sedang putus. Rekor ${longest} hari.` : 'Streak dimulai dari sesi baca pertama.'));
+      h('p', null, current ? `Streak sekarang ${current} hari, rekor ${longest} hari.` : longest ? `Streak sedang putus. Rekor ${longest} hari.` : 'Streak dimulai dari sesi baca pertama.'),
+      (days.size > 0 || readings.some(x => x.reading.status === 'finished')) && h('a', { class: 'btn btn-line btn-wide', href: href('statsOf', { year: shown.slice(0, 4) }) }, `Lihat statistik ${shown.slice(0, 4)}`));
     if (chosen) pick(chosen);
   }
   const fail = err => { if (!gone) mount(body, h('p', null, err.message)); };

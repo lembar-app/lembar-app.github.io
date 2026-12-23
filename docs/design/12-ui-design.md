@@ -107,3 +107,12 @@ Baca ulang (F12) memakai pola yang sudah ada: lembar pilihan untuk **Baca lagi**
 - Podium di kartu berupa tumpukan halaman buku, dengan nomor peringkat di pembatas buku.
 
 Lihat [Langkah 16](../implementation/step-16-lists.md).
+
+## Revisi 2026-12-23: Langkah 17 implementasi
+
+- Halaman tulis tidak punya tombol Simpan, karena tulisan tersimpan sendiri. Tombol utamanya **Lihat slide**.
+- Ubah urutan dan hapus ada di balik tombol tiga titik di setiap bagian.
+- Pratinjau kecil per slide dari Cinescope tidak dibawa. Halaman tulis menampilkan jumlah baris, dan pratinjaunya ada di halaman slide.
+- Tepi buku di slide terisi dari slide pertama sampai terakhir.
+
+Lihat [Langkah 17](../implementation/step-17-long-review.md).

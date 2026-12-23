@@ -1,6 +1,6 @@
 {
   "name": "lembar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Personal reading tracker PWA (no build step, one vendored library).",
   "type": "module",

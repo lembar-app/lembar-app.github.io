@@ -11,7 +11,7 @@ export const INNER = CARD_W - PAD * 2;
 export const DISP = '"Grandstander", system-ui, sans-serif';
 export const TEXT = '"Nunito", system-ui, sans-serif';
 const SMALL = 39;
-const EDGE = 65;                // height of the book edge
+export const EDGE = 65;                // height of the book edge
 
 const pref = (key, fallback, ok) => ({
   get() { try { const v = localStorage.getItem(key); return v !== null && ok(v) ? v : fallback; } catch { return fallback; } },
@@ -27,7 +27,7 @@ let canvas = null;              // one canvas for every card
 export const fonts = words => Promise.all([`700 80px ${DISP}`, `400 40px ${TEXT}`, `700 40px ${TEXT}`].map(f => document.fonts.load(f, words).catch(() => {})));
 
 /** Everything that has to be waited for comes first; the drawing after it is not interrupted by another card. */
-async function prepare(book, words) {
+export async function prepare(book, words) {
   const [stored] = await Promise.all([covers.get(book.id).catch(() => null), fonts(words)]);
   const picture = stored && await createImageBitmap(stored.blob).catch(() => null);
   return { picture, color: picture ? await covers.colorOf(stored) : plainColors(book)[0] };
@@ -54,7 +54,7 @@ export function put(ctx, lines, x, top, font, size, lead) {
 }
 
 /** Size of the cover: its own shape, no larger than `maxW`×`maxH`, and a small picture is not blown up until it blurs. */
-function coverSize(picture, maxW, maxH) {
+export function coverSize(picture, maxW, maxH) {
   const shape = picture ? Math.min(0.8, Math.max(0.6, picture.width / picture.height)) : 2 / 3;
   const w = Math.min(maxW, maxH * shape, picture ? Math.max(260, picture.width * 2) : Infinity);
   return { w: Math.round(w), h: Math.round(w / shape) };
@@ -87,7 +87,7 @@ export function drawCover(ctx, book, picture, x, y, w, h) {
 }
 
 /** The pages of the closed book, read up to `value` (docs/design/12, the app's signature). */
-function drawEdge(ctx, y, value, colors) {
+export function drawEdge(ctx, y, value, colors) {
   const read = Math.round(CARD_W * value);
   const strip = (from, to, page, line) => {
     ctx.fillStyle = page; ctx.fillRect(from, y, to - from, EDGE);

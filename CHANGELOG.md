@@ -2,6 +2,15 @@
 
 Versi mengikuti `docs/design/10-deployment-maintenance.md`: fitur menaikkan angka tengah, perbaikan menaikkan angka terakhir.
 
+## [1.2.0] - 2026-12-23
+
+### Ditambahkan
+- Statistik per tahun dan sepanjang waktu, serta grafik halaman per buku.
+- Baca ulang: setiap bacaan punya sesi, tanggal, nilai, dan ulasannya sendiri.
+- List buku dengan atau tanpa peringkat, dan kartu Story-nya.
+- Ulasan panjang yang dibagi menjadi slide untuk TikTok, dengan nilai per bagian, kutipan, dan peringatan spoiler.
+- Backup ikut memulihkan list dan ulasan panjang.
+
 ## [1.1.0] - 2026-12-22
 
 ### Ditambahkan

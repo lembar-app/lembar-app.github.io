@@ -7,6 +7,7 @@ import * as backup from '/js/backup.js';
 import * as covers from '/js/covers.js';
 import * as quotes from '/js/quotes.js';
 import * as lists from '/js/lists.js';
+import * as longReviews from '/js/longreviews.js';
 import { summary } from '/js/logic/streak.js';
 
 export const CHECK_DB = 'lembar-uji';
@@ -109,13 +110,14 @@ const CHECKS = [
     await covers.setPhoto(b.book.id, await picture(300, 450, '#a02040'));
     const list = await lists.create({ title: 'Favorit', kind: 'ranked' }, a.book.id);
     await lists.put(list.id, b.book.id, 0);
+    await longReviews.save(b.current.id, { hook: 'Pembuka', sections: [{ title: 'Alur', body: 'Isi', rating: 90 }] });
     const before = await dump();
     const streak = JSON.stringify(summary(await lib.readingDays(), day(0)));
     const file = await backup.exportAll();
     if (/googleKey/.test(await file.text())) throw new Error('key ikut di file');
     await clear(); lib.invalidate();
     const seen = await backup.inspect(file);
-    same([seen.stored, seen.file.skipped.length, seen.replace.added], [0, 0, { books: 2, readings: 2, sessions: 3, quotes: 1, lists: 1, covers: 1 }], 'pratinjau');
+    same([seen.stored, seen.file.skipped.length, seen.replace.added], [0, 0, { books: 2, readings: 2, sessions: 3, quotes: 1, lists: 1, longReviews: 1, covers: 1 }], 'pratinjau');
     await backup.importAll(seen.file, { mode: 'replace' });
     if (await dump() !== before) throw new Error('data berbeda setelah dipulihkan');
     same(JSON.stringify(summary(await lib.readingDays(), day(0))), streak, 'streak');

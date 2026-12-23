@@ -11,6 +11,8 @@ const ROUTES = {
   reading: '#/putaran/:readingId',
   editReading: '#/putaran/:readingId/ubah',
   review: '#/putaran/:readingId/nilai',
+  longReview: '#/putaran/:readingId/ulasan',
+  slides: '#/putaran/:readingId/ulasan/slide',
   bookQuote: '#/buku/:bookId/kutipan/baru',
   lists: '#/list',
   list: '#/list/:listId',

@@ -24,8 +24,8 @@ const toBase64 = blob => new Promise((resolve, reject) => {
  * @returns {Promise<File>}
  */
 export async function exportAll({ photos = true } = {}) {
-  const data = await tx([...KINDS, 'longReviews', 'covers', 'meta'], 'readonly', async s => ({
-    ...await readKinds(s), longReviews: await req(s.longReviews.getAll()),
+  const data = await tx([...KINDS, 'covers', 'meta'], 'readonly', async s => ({
+    ...await readKinds(s),
     yearGoals: await getMeta(s, 'yearGoals') ?? {},
     covers: photos ? (await req(s.covers.getAll())).filter(c => c.origin === 'user') : [],      // others can be downloaded again
   }));
@@ -85,7 +85,7 @@ export async function importAll(file, { mode, onProgress = () => {} }) {
     try { photos.push({ from: c.bookId, ...await redraw(toBlob(c)) }); } catch { badPhotos++; }
   }
   onProgress('Menyimpan…');
-  const all = [...KINDS, 'covers', 'longReviews', 'meta'];
+  const all = [...KINDS, 'covers', 'meta'];
   const done = await tx(all, 'readwrite', async s => {
     const stored = replace ? NOTHING : await readKinds(s);
     const p = plan(stored, file);
@@ -142,7 +142,7 @@ export async function alert() {
   const lastBackupAt = await tx(['meta'], 'readonly', s => getMeta(s, 'lastBackupAt'));
   const due = at => needsReminder({ lastBackupAt, firstAt, changedAt: at });
   if (!due(Infinity)) return null;      // too early, whatever changed
-  // Quotes and lists are read only when nothing else changed: there can be thousands, and Beranda asks this at every redraw.
-  const isDue = due(changedAt) || due(await tx(['quotes', 'lists'], 'readonly', async s => Math.max(0, ...[...await req(s.quotes.getAll()), ...await req(s.lists.getAll())].map(x => x.updatedAt))));
+  // Quotes, lists and long reviews are read only when nothing else changed: there can be thousands, and Beranda asks this at every redraw.
+  const isDue = due(changedAt) || due(await tx(['quotes', 'lists', 'longReviews'], 'readonly', async s => Math.max(0, ...(await Promise.all([s.quotes, s.lists, s.longReviews].map(x => req(x.getAll())))).flat().map(x => x.updatedAt))));
   return isDue ? { kind: 'backup', lastBackupAt } : null;
 }

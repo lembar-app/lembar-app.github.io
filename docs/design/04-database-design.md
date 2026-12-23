@@ -227,3 +227,12 @@ Skema tidak berubah. Dua keadaan diperjelas: putaran baru memakai satuan putaran
 ## Revisi 2026-12-23: Langkah 16 implementasi
 
 Store `lists` dipakai sesuai rancangan, ditambah `id`, `createdAt`, dan `updatedAt` seperti record lain. Satu list memuat paling banyak 1.000 buku. Skema tetap v1. Lihat [Langkah 16](../implementation/step-16-lists.md).
+
+## Revisi 2026-12-23: Langkah 17 implementasi
+
+Record `longReviews` berisi `readingId`, `mode`, `hook`, `sections[]`, `slides[]`, `pullQuote`, `createdAt`, dan `updatedAt`. Dua hal berbeda dari Cinescope:
+
+- `theme` tidak disimpan. Slide memakai pilihan warna yang sama dengan kartu Story lain.
+- Kutipan boleh sampai 300 karakter (di Cinescope 160), supaya kutipan tersimpan bisa dipakai.
+
+Skema tetap v1. Lihat [Langkah 17](../implementation/step-17-long-review.md).

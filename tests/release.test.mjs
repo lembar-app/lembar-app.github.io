@@ -27,7 +27,7 @@ test('the pipeline uses only official actions and no secrets', async () => {
 test('made-up data is accepted by the import without a single skip', () => {
   const data = makeData({ books: 40, readings: 60, sessions: 800, quotes: 100 });
   const file = parseBackup(JSON.stringify(buildBackup(data, { schemaVersion: 1, appVersion: '0' })), { schemaVersion: 1 });
-  const plan = planImport({ books: [], readings: [], sessions: [], quotes: [], lists: [] }, file, { newId: () => 'x' });
+  const plan = planImport({ books: [], readings: [], sessions: [], quotes: [], lists: [], longReviews: [] }, file, { newId: () => 'x' });
   assert.deepEqual(plan.skipped, []);
-  assert.deepEqual(plan.added, { books: 40, readings: 60, sessions: 800, quotes: 100, lists: 0 });
+  assert.deepEqual(plan.added, { books: 40, readings: 60, sessions: 800, quotes: 100, lists: 0, longReviews: 0 });
 });

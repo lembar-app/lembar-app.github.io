@@ -5,6 +5,7 @@ import { go, href, leave } from '../router.js';
 import * as lib from '../library.js';
 import * as covers from '../covers.js';
 import * as quotes from '../quotes.js';
+import * as longReviews from '../longreviews.js';
 import { STATUS_NAME, readingDates, durationText } from '../logic/format.js';
 import { currentOf, isActive, progressOf, todayLocal, formatRating } from '../logic/rules.js';
 import { SOURCE_NAME } from './find.js';
@@ -75,7 +76,7 @@ export function bookView({ bookId, readingId }) {
     const { book, readings, cover } = await lib.getBook(bookId);
     const r = single ? readings.find(x => x.id === readingId) : currentOf(readings);
     const nth = x => `Bacaan ke-${readings.length - readings.indexOf(x)}`;      // newest first
-    const [sessions, saved] = await Promise.all([lib.listSessions(r.id), single ? { items: [], total: 0 } : quotes.list({ bookId, limit: Infinity })]);
+    const [sessions, saved, long] = await Promise.all([lib.listSessions(r.id), single ? { items: [], total: 0 } : quotes.list({ bookId, limit: Infinity }), longReviews.has(r.id)]);
     const rated = r.rating !== null || r.liked || Boolean(r.review);
     if (gone || deleted) return;
     set.clear();
@@ -103,7 +104,8 @@ export function bookView({ bookId, readingId }) {
           (r.rating !== null || r.liked || r.spoiler) && h('p', { class: 'facts' }, r.rating !== null && h('span', { class: 'score' }, formatRating(r.rating)), r.liked && h('span', { class: 'tag' }, 'Disukai'), r.spoiler && h('span', { class: 'tag' }, 'Ada spoiler')),
           r.review && h('p', { class: 'prose' }, r.review),
           rated && h('a', { class: 'btn btn-line btn-wide', href: href('readingCard', { readingId: r.id }) }, 'Buat kartu Story'),
-          !rated && h('a', { class: ['btn', 'btn-wide', r.status === 'reading' && 'btn-line'], href: href('review', { readingId: r.id }) }, 'Beri nilai dan ulasan')),
+          !rated && h('a', { class: ['btn', 'btn-wide', r.status === 'reading' && 'btn-line'], href: href('review', { readingId: r.id }) }, 'Beri nilai dan ulasan'),
+          h('a', { class: 'link', href: href('longReview', { readingId: r.id }) }, long ? 'Buka ulasan panjang' : 'Tulis ulasan panjang')),
         !single && readings.length > 1 && h('section', { class: 'stack' }, h('h2', null, 'Riwayat baca'),
           h('div', { class: 'rows' }, readings.map(x => h('a', { href: href('reading', { readingId: x.id }) },
             h('b', null, nth(x)), h('span', { class: 'mute' }, STATUS_NAME[x.status]),

@@ -331,3 +331,10 @@ Lihat [Langkah 15](../implementation/step-15-reread.md).
 - Kode error baru: `LIST_NOT_FOUND`.
 
 Lihat [Langkah 16](../implementation/step-16-lists.md).
+
+## Revisi 2026-12-23: Langkah 17 implementasi
+
+- `longReviews` punya `get`, `has`, dan `save`. Menyimpan ulasan kosong berarti menghapusnya.
+- Backup sekarang memulihkan `longReviews`. Lembar 1.1 yang membaca file ini melaporkannya sebagai dilewati. Yang belum diimpor tinggal `yearGoals`, karena fiturnya belum ada.
+
+Lihat [Langkah 17](../implementation/step-17-long-review.md).

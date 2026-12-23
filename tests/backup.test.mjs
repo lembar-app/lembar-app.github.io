@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildBackup, parseBackup, planImport, needsReminder, localIso, backupFileName, MAX_RECORDS } from '../app/js/logic/backup.js';
 
 const NOW = new Date(2026, 11, 22, 12).getTime();
-const EMPTY = { books: [], readings: [], sessions: [], quotes: [], lists: [] };
+const EMPTY = { books: [], readings: [], sessions: [], quotes: [], lists: [], longReviews: [] };
 const at = { createdAt: 1000, updatedAt: 1000 };
 const book = (id, x = {}) => ({ id, title: `Buku ${id}`, subtitle: null, publisher: null, language: null, sourceId: null, coverUrl: null, isbn13: null, authors: ['A'], genres: [], year: 2020, totalPages: 300, source: 'manual', ...at, ...x });
 const reading = (id, bookId, x = {}) => ({ id, bookId, status: 'reading', startedOn: '2026-12-01', finishedOn: null, totalPages: 300, unit: 'page', position: 0, lastSessionOn: null, rating: null, liked: false, review: '', spoiler: false, ...at, ...x });
@@ -24,12 +24,13 @@ test('a backup read back is the same data, and importing it twice changes nothin
     sessions: [session('s1', 'r1')],
     quotes: [quote('q1', 'b2')],
     lists: [{ id: 'l1', title: 'Favorit', kind: 'ranked', items: ['b2', 'b1'], ...at }],
+    longReviews: [{ readingId: 'r2', mode: 'sections', hook: 'Baca ini', sections: [{ title: 'Alur', body: 'Rapi\n\nsekali', rating: 90, spoiler: false }], slides: [], pullQuote: '', ...at }],
   };
   const p = plan({}, read(data));
   p.write.readings.sort((a, b) => (a.id < b.id ? -1 : 1));      // written in another order
   assert.deepEqual(p.write, data);
   assert.deepEqual(p.skipped, []);
-  assert.deepEqual(p.added, { books: 2, readings: 2, sessions: 1, quotes: 1, lists: 1 });
+  assert.deepEqual(p.added, { books: 2, readings: 2, sessions: 1, quotes: 1, lists: 1, longReviews: 1 });
   const again = plan(data, read(data));
   assert.deepEqual(again.write, EMPTY);
 });
@@ -83,7 +84,7 @@ test('merge: the newest version wins, sessions from both devices are kept, progr
   assert.equal(now.books[0].title, 'Baru');
   assert.deepEqual([now.readings[0].review, now.readings[0].position, now.readings[0].startedOn, now.readings[0].lastSessionOn], ['dari HP', 90, '2026-11-20', '2026-12-10']);
   assert.equal(now.quotes[0].text, 'Kalimat');
-  assert.deepEqual([p.added, p.updated], [{ books: 0, readings: 0, sessions: 2, quotes: 0, lists: 0 }, { books: 1, readings: 1, sessions: 0, quotes: 0, lists: 0 }]);
+  assert.deepEqual([p.added, p.updated], [{ books: 0, readings: 0, sessions: 2, quotes: 0, lists: 0, longReviews: 0 }, { books: 1, readings: 1, sessions: 0, quotes: 0, lists: 0, longReviews: 0 }]);
 });
 
 test('merge: a finish date or page total never contradicts sessions from the other device', () => {
@@ -127,8 +128,14 @@ test('a book whose reading is unusable still appears', () => {
   assert.deepEqual(p.write.readings.map(r => [r.bookId, r.status, r.totalPages]), [['b1', 'want', 300]]);
 });
 
-test('records of features this version lacks are reported', () => {
-  assert.deepEqual(read({ longReviews: [{}] }).skipped.map(s => s.kind), ['longReviews']);
+test('long reviews: one per reading in the file, checked field by field, the newest wins', () => {
+  const long = (readingId, more = {}) => ({ readingId, mode: 'slides', hook: 'h', sections: [], slides: [], pullQuote: '', createdAt: 1000, updatedAt: 2000, ...more });
+  const both = { books: [book('b1')], readings: [reading('r1', 'b1')] };
+  const file = read({ ...both, longReviews: [long('r1', { theme: 'x' }), long('r1'), long('r9'), {}, long('r1', { hook: 5 })] });
+  assert.deepEqual(file.longReviews, [long('r1')]);
+  assert.equal(file.skipped.length, 4);
+  assert.deepEqual(plan({ ...both, longReviews: [long('r1', { updatedAt: 3000 })] }, file).write.longReviews, []);
+  assert.deepEqual(plan({ ...both, longReviews: [long('r1', { updatedAt: 1500 })] }, file).updated.longReviews, 1);
 });
 
 test('lists: only known fields and books, the newest wins, and a merged book keeps its place', () => {

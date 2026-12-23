@@ -17,6 +17,13 @@ import { canShare, share, save } from '../share.js';
 import { logError } from '../errorlog.js';
 import { toast } from './parts.js';
 
+/** The choice of colour under every card. */
+export const colorChoice = changed => h('fieldset', { class: 'choices' }, h('legend', { class: 'visually-hidden' }, 'Warna kartu'),
+  Object.entries(CARD_COLORS).map(([value, name]) => h('label', null, h('input', { type: 'radio', name: 'cardColor', value, checked: value === cards.cardColor.get(), onchange: () => { cards.cardColor.set(value); changed(); } }), h('span', null, name))));
+/** Why a card has no picture of the cover, and what to do about it. */
+export const coverNote = book => h('p', null, book.source === 'googlebooks' && book.coverUrl ? 'Sampul dari Google Books tidak bisa dimasukkan ke gambar. ' : 'Buku ini belum punya sampul yang tersimpan. ',
+  h('a', { href: href('editBook', { bookId: book.id }) }, 'Tambahkan foto sampul'));
+
 /**
  * @param {string} title page title
  * @param {() => Promise<object>} read book and what the card is about; asked again when something changed
@@ -34,8 +41,7 @@ function cardView(title, read, draw, { alt, name = data => data.book.title, suff
     try { await share(file); } catch (err) { logError(err, { where: 'card' }); save(file); toast('Menu bagikan gagal dibuka. Gambar disimpan ke Download.'); }
   } }, 'Bagikan');
   const saveBtn = h('button', { class: 'btn btn-line btn-wide', type: 'button', disabled: true, onclick: () => { save(file); toast('Gambar disimpan ke Download'); } }, 'Simpan gambar');
-  const colors = h('fieldset', { class: 'choices' }, h('legend', { class: 'visually-hidden' }, 'Warna kartu'),
-    Object.entries(CARD_COLORS).map(([value, name]) => h('label', null, h('input', { type: 'radio', name: 'cardColor', value, checked: value === cards.cardColor.get(), onchange: () => { cards.cardColor.set(value); show(); } }), h('span', null, name))));
+  const colors = colorChoice(() => show());
   let file = null;
   let url = null;
   let run = 0;
@@ -64,8 +70,7 @@ function cardView(title, read, draw, { alt, name = data => data.book.title, suff
     shareBtn.disabled = saveBtn.disabled = false;
     status.textContent = '';
     mount(notes, note?.(data, made), made.cut && h('p', null, 'Kutipan ini terlalu panjang untuk satu kartu, jadi ujungnya dipotong.'),
-      !made.picture && h('p', null, data.book.source === 'googlebooks' && data.book.coverUrl ? 'Sampul dari Google Books tidak bisa dimasukkan ke gambar. ' : 'Buku ini belum punya sampul yang tersimpan. ',
-        h('a', { href: href('editBook', { bookId: data.book.id }) }, 'Tambahkan foto sampul')));
+      !made.picture && coverNote(data.book));
     if (!body.contains(picture)) mount(body, picture, colors, tools, notes, status, h('div', { class: 'stack' }, shareBtn, saveBtn));
     if (!made.picture) covers.retry(data.book);      // when it is found, onChange draws the card again
   }

@@ -1,4 +1,4 @@
-Status: MENUNGGU KONFIRMASI
+Status: SELESAI (dikonfirmasi user 2026-12-23)
 
 # Langkah 17 — Ulasan panjang dan rilis 1.2
 
@@ -33,7 +33,7 @@ Langkah terakhir untuk versi 1.2 (F16).
 - Lebar 320 dan 360 px tidak melebar, tema gelap terbaca, dan target sentuh minimal 44 px.
 - Uji alur Langkah 02, 04, 05, 07, 08, 09, 11, 12, 13, 14, 15, dan 16 diulang dan lulus.
 
-**Belum teruji:** membagikan beberapa gambar ke TikTok dan menyimpan banyak file di HP.
+Membagikan beberapa gambar ke TikTok dan menyimpan banyak file diuji user di HP setelah versi ini terbit.
 
 ## Rilis
 
@@ -45,3 +45,5 @@ Diperiksa di alamat asli dengan Brave laptop:
 - Tanpa internet, Statistik terbuka, dan kartu list serta slide ulasan bisa dibuat.
 - Backup berisi list dan ulasan panjang terbaca kembali tanpa data yang dilewati.
 - Folder `docs/` dan `tests/` tidak ikut terbit.
+
+User menyatakan semuanya berhasil pada 2026-12-23.

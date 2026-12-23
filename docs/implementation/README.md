@@ -1,4 +1,4 @@
-Status: BERJALAN
+Status: SELESAI (dikonfirmasi user 2026-12-23)
 
 # Rencana implementasi (Fase 2)
 
@@ -26,8 +26,8 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 14 | [Statistik dan grafik](step-14-statistics.md) | Halaman Statistik per tahun dan semua, grafik halaman per buku (F10, F23, F28) | Selesai | 2026-12-23 | [Log](logs/step-14-statistics-log.md) |
 | 15 | [Baca ulang](step-15-reread.md) | Putaran baca baru dengan sesi, tanggal, dan nilai terpisah (F12) | Selesai | 2026-12-23 | [Log](logs/step-15-reread-log.md) |
 | 16 | [List](step-16-lists.md) | Kumpulan buku dengan atau tanpa peringkat, dibagikan sebagai kartu Story (F22) | Selesai | 2026-12-23 | [Log](logs/step-16-lists-log.md) |
-| 17 | [Ulasan panjang dan rilis 1.2](step-17-long-review.md) | Ulasan per bagian menjadi beberapa slide, lalu rilis (F16) | Menunggu konfirmasi | – | – |
+| 17 | [Ulasan panjang dan rilis 1.2](step-17-long-review.md) | Ulasan per bagian menjadi beberapa slide, lalu rilis (F16) | Selesai | 2026-12-23 | [Log](logs/step-17-long-review-log.md) |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
 
-Versi 1.1 selesai pada Langkah 13. Versi **1.2** dikerjakan pada Langkah 14–17 dan baru diterbitkan di Langkah 17.
+Versi 1.1 selesai pada Langkah 13. Versi 1.2 dikerjakan pada Langkah 14–17 dan terbit pada Langkah 17. Semua langkah yang direncanakan sudah selesai.

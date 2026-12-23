@@ -22,8 +22,8 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 10 | [Rilis 1.0](step-10-release.md) | GitHub Actions, uji performa dan pemulihan di HP, rilis | Selesai | 2026-12-22 | [Log](logs/step-10-release-log.md) |
 | 11 | [Kartu Story ulasan dan kutipan](step-11-story-cards.md) | Kartu 1080×1920, warna, bagikan, nama di kartu (F19, F20) | Selesai | 2026-12-22 | [Log](logs/step-11-story-cards-log.md) |
 | 12 | [Pita buku di Jejak Baca](step-12-book-ribbons.md) | Pita dari tanggal mulai sampai selesai, daftar selesai dan berhenti (F29) | Selesai | 2026-12-22 | [Log](logs/step-12-book-ribbons-log.md) |
-| 13 | [Kartu Monthly Reads dan rilis 1.1](step-13-monthly-card.md) | Kartu bulan, sampai 4 foto, hapus focus timer, rilis (F30, F31) | Menunggu konfirmasi | – | – |
+| 13 | [Kartu Monthly Reads dan rilis 1.1](step-13-monthly-card.md) | Kartu bulan, sampai 4 foto, hapus focus timer, rilis (F30, F31) | Selesai | 2026-12-23 | [Log](logs/step-13-monthly-card-log.md) |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
 
-Setelah 1.0, langkah dilanjutkan untuk **1.1** (kartu Story ulasan, kutipan, dan Monthly Reads) lalu **1.2** (statistik, baca ulang, List, ulasan panjang), sesuai dokumen 09.
+Versi 1.1 selesai pada Langkah 13. Berikutnya **1.2** (statistik, baca ulang, List, ulasan panjang), sesuai dokumen 09.

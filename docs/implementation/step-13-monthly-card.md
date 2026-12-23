@@ -1,4 +1,4 @@
-Status: MENUNGGU KONFIRMASI
+Status: SELESAI (dikonfirmasi user 2026-12-23)
 
 # Langkah 13 — Kartu Monthly Reads dan rilis 1.1
 
@@ -37,7 +37,7 @@ Langkah terakhir untuk versi 1.1 (F30, F31).
 - Data versi 1.0 dengan timer yang masih berjalan dibuka di versi baru: buku, sesi, dan menitnya utuh.
 - Uji Langkah 04, 05, dan 07–12 diulang setelah timer dihapus dan lulus. Batas waktu di uji 04 sempat terlewati tipis (1.519 dari 1.500 ms) saat berjalan bersamaan dengan uji lain, lalu lulus saat dijalankan sendiri.
 
-**Belum teruji:** menu bagikan, memilih foto dari galeri HP, dan hasilnya di Instagram.
+Menu bagikan, foto dari galeri HP, dan hasilnya di Instagram diuji user setelah versi ini terbit.
 
 ## Rilis
 
@@ -49,4 +49,4 @@ Diperiksa di alamat asli dengan Brave laptop:
 - App terbuka tanpa internet, dan kartu bulan bisa dibuat dalam keadaan itu.
 - Timer tidak ada lagi, dan folder `docs/` tidak ikut terbit.
 
-Menunggu konfirmasi user dari HP.
+User menyatakan semuanya berhasil pada 2026-12-23.

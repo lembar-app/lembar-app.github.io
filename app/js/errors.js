@@ -7,6 +7,7 @@ const MESSAGES = {
   READING_NOT_FOUND: 'Bacaan ini tidak ada atau sudah dihapus.',
   SESSION_NOT_FOUND: 'Sesi baca ini tidak ada atau sudah dihapus.',
   QUOTE_NOT_FOUND: 'Kutipan ini tidak ada atau sudah dihapus.',
+  LIST_NOT_FOUND: 'List ini tidak ada atau sudah dihapus.',
   DUPLICATE_ISBN: 'Buku dengan ISBN ini sudah ada di rakmu.',
   READING_ACTIVE: 'Buku ini masih punya bacaan yang belum selesai.',
   ISBN_NOT_FOUND: 'Buku ini tidak ada di sumber yang dicari.',

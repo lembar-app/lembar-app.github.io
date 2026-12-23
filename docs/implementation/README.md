@@ -25,7 +25,7 @@ Lingkungan uji user: **Windows, PowerShell**, dan **HP Android**. Browser di ked
 | 13 | [Kartu Monthly Reads dan rilis 1.1](step-13-monthly-card.md) | Kartu bulan, sampai 4 foto, hapus focus timer, rilis (F30, F31) | Selesai | 2026-12-23 | [Log](logs/step-13-monthly-card-log.md) |
 | 14 | [Statistik dan grafik](step-14-statistics.md) | Halaman Statistik per tahun dan semua, grafik halaman per buku (F10, F23, F28) | Selesai | 2026-12-23 | [Log](logs/step-14-statistics-log.md) |
 | 15 | [Baca ulang](step-15-reread.md) | Putaran baca baru dengan sesi, tanggal, dan nilai terpisah (F12) | Selesai | 2026-12-23 | [Log](logs/step-15-reread-log.md) |
-| 16 | List | Kumpulan buku dengan atau tanpa peringkat, dibagikan sebagai kartu Story (F22) | Belum | – | – |
+| 16 | [List](step-16-lists.md) | Kumpulan buku dengan atau tanpa peringkat, dibagikan sebagai kartu Story (F22) | Menunggu konfirmasi | – | – |
 | 17 | Ulasan panjang dan rilis 1.2 | Ulasan per bagian menjadi beberapa slide, lalu rilis (F16) | Belum | – | – |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.

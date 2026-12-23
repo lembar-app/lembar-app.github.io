@@ -10,6 +10,7 @@ import { currentOf, isActive, progressOf, todayLocal, formatRating } from '../lo
 import { SOURCE_NAME } from './find.js';
 import { openSession, sessionRow } from './session.js';
 import { quoteItem } from './quotes.js';
+import { openLists } from './lists.js';
 import { progressColumns } from '../logic/stats.js';
 import { columns } from './charts.js';
 import { coverSet, edge, field, sheet, showErrors, toast } from './parts.js';
@@ -122,6 +123,7 @@ export function bookView({ bookId, readingId }) {
           h('a', { class: 'btn btn-line btn-wide', href: href('book', { bookId }) }, 'Buka halaman buku'),
           readings.length > 1 && h('button', { class: 'link', type: 'button', onclick: removeThis }, 'Hapus bacaan ini'))
         : h('div', { class: 'stack' },
+          h('button', { class: 'btn btn-line btn-wide', type: 'button', onclick: () => openLists(book) }, 'Masukkan ke list'),
           h('a', { class: 'btn btn-line btn-wide', href: href('editBook', { bookId }) }, 'Ubah data buku'),
           h('button', { class: 'link', type: 'button', onclick: () => remove(book.title) }, 'Hapus buku'))));
     if (!cover) covers.retry(book);

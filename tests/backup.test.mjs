@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildBackup, parseBackup, planImport, needsReminder, localIso, backupFileName, MAX_RECORDS } from '../app/js/logic/backup.js';
 
 const NOW = new Date(2026, 11, 22, 12).getTime();
-const EMPTY = { books: [], readings: [], sessions: [], quotes: [] };
+const EMPTY = { books: [], readings: [], sessions: [], quotes: [], lists: [] };
 const at = { createdAt: 1000, updatedAt: 1000 };
 const book = (id, x = {}) => ({ id, title: `Buku ${id}`, subtitle: null, publisher: null, language: null, sourceId: null, coverUrl: null, isbn13: null, authors: ['A'], genres: [], year: 2020, totalPages: 300, source: 'manual', ...at, ...x });
 const reading = (id, bookId, x = {}) => ({ id, bookId, status: 'reading', startedOn: '2026-12-01', finishedOn: null, totalPages: 300, unit: 'page', position: 0, lastSessionOn: null, rating: null, liked: false, review: '', spoiler: false, ...at, ...x });
@@ -23,12 +23,13 @@ test('a backup read back is the same data, and importing it twice changes nothin
     readings: [reading('r1', 'b1', { position: 40, lastSessionOn: '2026-12-02' }), reading('r2', 'b2', { status: 'finished', finishedOn: '2026-12-05', rating: 85, liked: true, review: 'Bagus\nsekali', spoiler: true })],
     sessions: [session('s1', 'r1')],
     quotes: [quote('q1', 'b2')],
+    lists: [{ id: 'l1', title: 'Favorit', kind: 'ranked', items: ['b2', 'b1'], ...at }],
   };
   const p = plan({}, read(data));
   p.write.readings.sort((a, b) => (a.id < b.id ? -1 : 1));      // written in another order
   assert.deepEqual(p.write, data);
   assert.deepEqual(p.skipped, []);
-  assert.deepEqual(p.added, { books: 2, readings: 2, sessions: 1, quotes: 1 });
+  assert.deepEqual(p.added, { books: 2, readings: 2, sessions: 1, quotes: 1, lists: 1 });
   const again = plan(data, read(data));
   assert.deepEqual(again.write, EMPTY);
 });
@@ -82,7 +83,7 @@ test('merge: the newest version wins, sessions from both devices are kept, progr
   assert.equal(now.books[0].title, 'Baru');
   assert.deepEqual([now.readings[0].review, now.readings[0].position, now.readings[0].startedOn, now.readings[0].lastSessionOn], ['dari HP', 90, '2026-11-20', '2026-12-10']);
   assert.equal(now.quotes[0].text, 'Kalimat');
-  assert.deepEqual([p.added, p.updated], [{ books: 0, readings: 0, sessions: 2, quotes: 0 }, { books: 1, readings: 1, sessions: 0, quotes: 0 }]);
+  assert.deepEqual([p.added, p.updated], [{ books: 0, readings: 0, sessions: 2, quotes: 0, lists: 0 }, { books: 1, readings: 1, sessions: 0, quotes: 0, lists: 0 }]);
 });
 
 test('merge: a finish date or page total never contradicts sessions from the other device', () => {
@@ -127,7 +128,18 @@ test('a book whose reading is unusable still appears', () => {
 });
 
 test('records of features this version lacks are reported', () => {
-  assert.deepEqual(read({ lists: [{}], longReviews: [{}] }).skipped.map(s => s.kind), ['longReviews', 'lists']);
+  assert.deepEqual(read({ longReviews: [{}] }).skipped.map(s => s.kind), ['longReviews']);
+});
+
+test('lists: only known fields and books, the newest wins, and a merged book keeps its place', () => {
+  const list = (id, items, more = {}) => ({ id, title: 'Favorit', kind: 'ranked', items, createdAt: 1000, updatedAt: 2000, ...more });
+  const file = read({ books: [book('b1'), book('b2')], lists: [list('l1', ['b2', 'x', 'b1', 'b2'], { extra: 1 }), list('l2', 'b1'), list('l3', [], { title: ' ' }), list('l4', [], { kind: 'podium' })] });
+  assert.deepEqual(file.lists, [list('l1', ['b2', 'b1'])]);
+  assert.deepEqual(file.skipped.map(s => s.kind), ['lists', 'lists', 'lists']);
+  assert.deepEqual(plan({ books: [book('b1'), book('b2')], lists: [list('l1', ['b1'], { updatedAt: 3000 })] }, file).write.lists, []);
+  const isbn13 = '9780140328721';
+  const merged = plan({ books: [book('b1', { isbn13 })] }, read({ books: [book('x1', { isbn13 }), book('b2')], lists: [list('l1', ['b2', 'x1'])] }));
+  assert.deepEqual(merged.write.lists[0].items, ['b2', 'b1']);
 });
 
 test('reminder: 14 days, and only when something changed (K2)', () => {

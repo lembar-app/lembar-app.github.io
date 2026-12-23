@@ -95,7 +95,7 @@ function openImport(source) {
   function preview({ file, stored, ...plans }) {
     if (!file.books.length) { show(heading('Tidak ada buku di file ini'), skippedPart(file.skipped), close('Tutup')); return; }
     let mode = stored ? 'merge' : 'replace';
-    const counts = Object.fromEntries(['books', 'readings', 'sessions', 'quotes', 'covers'].map(k => [k, file[k].length]));
+    const counts = Object.fromEntries(['books', 'readings', 'sessions', 'quotes', 'lists', 'covers'].map(k => [k, file[k].length]));
     const about = h('div', { class: 'stack', role: 'status' });
     const button = h('button', { class: 'btn btn-wide', type: 'button', onclick: () => (mode === 'replace' && stored ? confirm() : write()) });
     const draw = () => {

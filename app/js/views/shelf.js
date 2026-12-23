@@ -79,6 +79,7 @@ export function shelfView(_, { from } = {}) {
   const off = lib.onChange(() => draw().catch(fail));
   return {
     title: 'Rak',
+    action: { text: 'List', href: href('lists') },
     body,
     shown: () => { const y = state.scroll; first.then(() => { if (!gone && y) scrollTo(0, y); }); },
     dispose() { gone = true; state.scroll = scrollY; off(); covers.dispose(); },

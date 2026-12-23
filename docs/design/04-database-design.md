@@ -223,3 +223,7 @@ Aturan R8 sekarang juga dipakai untuk jumlah halaman di Jejak Baca dan kartu bul
 ## Revisi 2026-12-23: Langkah 15 implementasi
 
 Skema tidak berubah. Dua keadaan diperjelas: putaran baru memakai satuan putaran sebelumnya, dan saringan nilai di Rak memakai nilai terakhir bila putaran terbaru belum dinilai. Lihat [Langkah 15](../implementation/step-15-reread.md).
+
+## Revisi 2026-12-23: Langkah 16 implementasi
+
+Store `lists` dipakai sesuai rancangan, ditambah `id`, `createdAt`, dan `updatedAt` seperti record lain. Satu list memuat paling banyak 1.000 buku. Skema tetap v1. Lihat [Langkah 16](../implementation/step-16-lists.md).

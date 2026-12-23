@@ -5,7 +5,9 @@ import * as lib from '../library.js';
 import * as quotes from '../quotes.js';
 import * as covers from '../covers.js';
 import * as cards from '../cards.js';
+import * as lists from '../lists.js';
 import { drawMonth } from '../monthcard.js';
+import { drawList } from '../listcard.js';
 import { CARD_COLORS } from '../logic/card.js';
 import { summary, PHOTOS_MAX } from '../logic/monthly.js';
 import { isMonth } from '../logic/streak.js';
@@ -87,6 +89,16 @@ export const readingCardView = ({ readingId }) => cardView('Kartu ulasan', () =>
 
 export const quoteCardView = ({ quoteId }) => cardView('Kartu kutipan', () => quotes.get(quoteId), cards.drawQuote, { alt: ({ book, quote }) => `Kartu Story kutipan dari ${book.title}: ${quote.text}`, suffix: 'kutipan' });
 
+const withoutCover = n => n > 0 && h('p', null, `${n} buku tampil tanpa sampul karena gambarnya tidak tersimpan. Foto sampul bisa ditambahkan di Detail buku.`);
+
+export const listCardView = ({ listId }) => cardView('Kartu list', () => lists.get(listId), drawList, {
+  alt: ({ list, entries }) => `Kartu Story list ${list.title}, ${entries.length} buku`,
+  name: ({ list }) => list.title,
+  suffix: 'list',
+  note: (_, made) => withoutCover(made.missing),
+  refuse: ({ list, entries }) => !entries.length && [h('h2', null, list.title), h('p', null, 'Kartu bisa dibuat setelah list ini berisi buku.'), h('a', { class: 'btn', href: href('list', { listId: list.id }) }, 'Buka list')],
+});
+
 /** One month of reading, with up to four photos. The photos live only as long as this page (F31). */
 export function monthCardView({ month }) {
   const thisMonth = todayLocal().slice(0, 7);
@@ -131,7 +143,7 @@ export function monthCardView({ month }) {
     alt: d => `Kartu Story ${name}: ${d.totals.books} buku selesai, ${d.totals.days} hari membaca`,
     name: () => name,
     tools: h('div', { class: 'photos' }, input, words, clear, message, h('p', { class: 'mute' }, 'Foto hanya dipakai untuk gambar ini dan tidak disimpan di Lembar.')),
-    note: (d, made) => made.missing > 0 && h('p', null, `${made.missing} buku tampil tanpa sampul karena gambarnya tidak tersimpan. Foto sampul bisa ditambahkan di Detail buku.`),
+    note: (d, made) => withoutCover(made.missing),
     refuse: d => !d.weeks.some(w => w.bars.length) && [h('h2', null, name), h('p', null, 'Kartu bisa dibuat setelah ada buku yang dibaca di bulan ini.'), h('a', { class: 'btn', href: href('monthOf', { month: shown }) }, 'Buka Jejak Baca')],
     onClose: () => { gone = true; drop(photos); },
   });

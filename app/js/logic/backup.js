@@ -4,6 +4,7 @@
 import { AppError, ErrorCode } from '../errors.js';
 import { validateBook, validateSession, changeReading, applySessions, newReading, isActive, isCoverUrl, bySessionOrder, todayLocal } from './rules.js';
 import { validateQuote } from './quotes.js';
+import { validateList, LIST_MAX } from './list.js';
 import { addDays } from './streak.js';
 
 export const BACKUP_FORMAT = 'lembar-backup';
@@ -11,7 +12,7 @@ export const MAX_FILE_BYTES = 200 * 1024 * 1024;
 export const MAX_RECORDS = 200_000;                       // per kind; ten years of heavy use is about 20,000 sessions
 export const MAX_PHOTO_CHARS = 8 * 1024 * 1024;           // base64; stored photos are at most 1200 px
 export const REMIND_AFTER_MS = 14 * 24 * 60 * 60 * 1000;
-export const KINDS = Object.freeze(['books', 'readings', 'sessions', 'quotes']);
+export const KINDS = Object.freeze(['books', 'readings', 'sessions', 'quotes', 'lists']);
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ID = /^[\w-]{1,64}$/;
 
@@ -90,6 +91,12 @@ const cleaners = {
     const at = own(raw, 'location');
     return { id: link(raw, 'id'), bookId, ...validateQuote({ text: text(raw, 'text'), note: text(raw, 'note'), location: at == null ? null : { unit: own(at, 'unit'), value: own(at, 'value') } }), ...times(raw, now) };
   },
+  lists(raw, { now, seen }) {
+    const items = own(raw, 'items');
+    if (!Array.isArray(items)) refuse('isi list tidak valid');
+    // A book that is not in the file is left out; the list itself stays.
+    return { id: link(raw, 'id'), ...validateList({ title: text(raw, 'title'), kind: own(raw, 'kind') }), items: [...new Set(items)].filter(id => seen.books.has(id)).slice(0, LIST_MAX), ...times(raw, now) };
+  },
   covers(raw, { seen }) {
     const bookId = link(raw, 'bookId');
     if (!seen.books.has(bookId)) refuse('bukunya tidak ada di file');
@@ -103,7 +110,7 @@ const cleaners = {
 
 /**
  * Read a backup file's text into clean records.
- * @returns {{ exportedAt: string|null, appVersion: string|null, books: object[], readings: object[], sessions: object[], quotes: object[], covers: object[], skipped: { kind: string, reason: string }[] }}
+ * @returns {{ exportedAt: string|null, appVersion: string|null, books: object[], readings: object[], sessions: object[], quotes: object[], lists: object[], covers: object[], skipped: { kind: string, reason: string }[] }}
  * @throws {AppError} IMPORT_INVALID_FILE, IMPORT_UNSUPPORTED_VERSION
  */
 export function parseBackup(source, { schemaVersion, now = Date.now() }) {
@@ -146,8 +153,8 @@ export function parseBackup(source, { schemaVersion, now = Date.now() }) {
     if (!b.isbn13) continue;
     if (isbns.has(b.isbn13)) { b.isbn13 = null; skipped.push({ kind: 'isbn', reason: 'ISBN dipakai dua buku di file' }); } else isbns.add(b.isbn13);
   }
-  // Written by a newer Lembar; these get their own rules together with their features.
-  for (const kind of ['longReviews', 'lists']) for (const _ of list(kind)) skipped.push({ kind, reason: 'belum didukung versi ini' });
+  // Written by a newer Lembar; these get their own rules together with their feature.
+  for (const _ of list('longReviews')) skipped.push({ kind: 'longReviews', reason: 'belum didukung versi ini' });
 
   const exportedAt = own(root, 'exportedAt');
   const appVersion = own(root, 'appVersion');
@@ -171,7 +178,7 @@ function settle(reading, sessions) {
 
 /**
  * What an import writes. The newest version of a record wins; "replace" is the same with nothing stored.
- * @param {Record<'books'|'readings'|'sessions'|'quotes', object[]>} stored
+ * @param {Record<'books'|'readings'|'sessions'|'quotes'|'lists', object[]>} stored
  * @param {ReturnType<typeof parseBackup>} file
  * @param {{ newId: () => string, now?: number }} opts
  * @returns {{ write: Record<string, object[]>, added: Record<string, number>, updated: Record<string, number>, skipped: object[], bookIdOf: Map<string, string> }}
@@ -236,6 +243,8 @@ export function planImport(stored, file, { newId, now = Date.now() }) {
   }
 
   for (const q of file.quotes) if (isNewer('quotes', q)) take('quotes', { ...q, bookId: had.quotes.get(q.id)?.bookId ?? bookIdOf.get(q.bookId) });
+
+  for (const l of file.lists) if (isNewer('lists', l)) take('lists', { ...l, items: [...new Set(l.items.map(id => bookIdOf.get(id)))] });
 
   // A book is only shown through a reading, so one whose reading was unusable gets a fresh one.
   const withReading = new Set([...all.readings.values()].map(r => r.bookId));

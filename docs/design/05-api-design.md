@@ -323,3 +323,11 @@ Lihat [Langkah 14](../implementation/step-14-statistics.md).
 - `BookView` mendapat field `rating`, yaitu nilai terakhir yang pernah diberikan.
 
 Lihat [Langkah 15](../implementation/step-15-reread.md).
+
+## Revisi 2026-12-23: Langkah 16 implementasi
+
+- `lists` punya `create`, `update`, `put` (menambah atau memindahkan), `take`, `remove`, `get`, dan `all`. Setiap perubahan urutan ditulis dalam satu transaksi, tidak dengan mengirim seluruh urutan seperti di Cinescope. Dengan begitu, beberapa pemindahan cepat tidak saling menimpa.
+- Backup sekarang ikut memulihkan `lists`. Buku yang tidak ada di file dilewati, tetapi list-nya tetap dipulihkan. Lembar 1.1 yang membaca file ini melaporkan list sebagai dilewati.
+- Kode error baru: `LIST_NOT_FOUND`.
+
+Lihat [Langkah 16](../implementation/step-16-lists.md).

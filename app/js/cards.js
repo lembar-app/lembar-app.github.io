@@ -60,7 +60,7 @@ function coverSize(picture, maxW, maxH) {
   return { w: Math.round(w), h: Math.round(w / shape) };
 }
 
-function drawCover(ctx, book, picture, x, y, w, h) {
+export function drawCover(ctx, book, picture, x, y, w, h) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 10);

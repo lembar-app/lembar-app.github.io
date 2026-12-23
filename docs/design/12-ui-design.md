@@ -99,3 +99,11 @@ Lihat [Langkah 14](../implementation/step-14-statistics.md).
 ## Revisi 2026-12-23: Langkah 15 implementasi
 
 Baca ulang (F12) memakai pola yang sudah ada: lembar pilihan untuk **Baca lagi**, baris daftar untuk **Riwayat baca**, dan susunan Detail buku untuk Detail bacaan. Di layar, putaran disebut **bacaan**. Lihat [Langkah 15](../implementation/step-15-reread.md).
+
+## Revisi 2026-12-23: Langkah 16 implementasi
+
+- List dibuka dari tautan **List** di kanan atas Rak, sehingga menu bawah tetap lima ikon.
+- Satu tombol garis tiga per baris menggantikan tombol naik, turun, dan hapus milik Cinescope. Menyeretnya mengubah urutan, dan mengetuknya membuka pilihan yang sama dalam bentuk tombol.
+- Podium di kartu berupa tumpukan halaman buku, dengan nomor peringkat di pembatas buku.
+
+Lihat [Langkah 16](../implementation/step-16-lists.md).
